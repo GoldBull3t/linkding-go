@@ -1,0 +1,17 @@
+services:
+  linkding:
+    image: ghcr.io/goldbull3t/linkding-go:latest
+    build: .
+    container_name: linkding
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./data:/data
+    environment:
+      - LD_SERVER_PORT=9090
+      - LD_DATA_DIR=/data
+      - LD_SUPERUSER_NAME=admin
+      - LD_SUPERUSER_PASSWORD=admin123
+      # Optional: set fixed initial API token
+      # - LD_TOKEN=your-custom-token
