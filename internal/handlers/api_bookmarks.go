@@ -1,9 +1,11 @@
 package handlers
 
 import (
+	"database/sql"
 	"encoding/json"
-	"fmt"
+	"errors"
 	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
 
@@ -11,6 +13,46 @@ import (
 	"linkding-go/internal/models"
 	"linkding-go/internal/scraper"
 )
+
+func isValidHTTPURL(raw string) bool {
+	u, err := url.Parse(strings.TrimSpace(raw))
+	if err != nil {
+		return false
+	}
+	scheme := strings.ToLower(u.Scheme)
+	return (scheme == "http" || scheme == "https") && u.Host != ""
+}
+
+func evaluateAutoTags(rulesStr, targetURL string) []string {
+	if rulesStr == "" || targetURL == "" {
+		return []string{}
+	}
+	lowerURL := strings.ToLower(targetURL)
+	seen := make(map[string]struct{})
+	var tags []string
+	for _, line := range strings.Split(rulesStr, "\n") {
+		parts := strings.Fields(line)
+		if len(parts) < 2 {
+			continue
+		}
+		if strings.Contains(lowerURL, strings.ToLower(parts[0])) {
+			for _, rawTag := range parts[1:] {
+				tag := strings.TrimPrefix(rawTag, "#")
+				if tag == "" {
+					continue
+				}
+				if _, ok := seen[tag]; !ok {
+					seen[tag] = struct{}{}
+					tags = append(tags, tag)
+				}
+			}
+		}
+	}
+	if tags == nil {
+		return []string{}
+	}
+	return tags
+}
 
 type BookmarkAPIHandler struct {
 	db *database.DB
@@ -43,6 +85,12 @@ func (h *BookmarkAPIHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// GET /api/bookmarks/counts/
+	if path == "counts" && r.Method == http.MethodGet {
+		h.handleCounts(w, r, user)
+		return
+	}
+
 	// GET /api/bookmarks/archived/
 	if path == "archived" && r.Method == http.MethodGet {
 		h.handleList(w, r, user, true)
@@ -59,7 +107,9 @@ func (h *BookmarkAPIHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if path == "" {
 		switch r.Method {
 		case http.MethodGet:
-			h.handleList(w, r, user, false)
+			isArchParam := strings.ToLower(r.URL.Query().Get("is_archived"))
+			isArchived := isArchParam == "yes" || isArchParam == "true" || isArchParam == "1"
+			h.handleList(w, r, user, isArchived)
 		case http.MethodPost:
 			h.handleCreate(w, r, user)
 		default:
@@ -92,18 +142,35 @@ func (h *BookmarkAPIHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	if len(parts) == 2 {
 		subAction := parts[1]
-		if subAction == "archive" && r.Method == http.MethodPost {
-			_ = h.db.ArchiveBookmark(user.ID, id, true)
-			w.WriteHeader(http.StatusNoContent)
-			return
-		} else if subAction == "unarchive" && r.Method == http.MethodPost {
-			_ = h.db.ArchiveBookmark(user.ID, id, false)
+		if (subAction == "archive" || subAction == "unarchive") && r.Method == http.MethodPost {
+			err := h.db.ArchiveBookmark(user.ID, id, subAction == "archive")
+			if errors.Is(err, sql.ErrNoRows) {
+				writeJSON(w, http.StatusNotFound, map[string]string{"detail": "Not found"})
+				return
+			}
+			if err != nil {
+				writeJSON(w, http.StatusInternalServerError, map[string]string{"detail": err.Error()})
+				return
+			}
 			w.WriteHeader(http.StatusNoContent)
 			return
 		}
 	}
 
 	writeJSON(w, http.StatusNotFound, map[string]string{"detail": "Not found"})
+}
+
+func (h *BookmarkAPIHandler) handleCounts(w http.ResponseWriter, r *http.Request, user *models.User) {
+	all, unread, archived, err := h.db.GetBookmarkCounts(user.ID)
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"detail": err.Error()})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]int{
+		"all":      all,
+		"unread":   unread,
+		"archived": archived,
+	})
 }
 
 func (h *BookmarkAPIHandler) handleList(w http.ResponseWriter, r *http.Request, user *models.User, isArchived bool) {
@@ -113,7 +180,13 @@ func (h *BookmarkAPIHandler) handleList(w http.ResponseWriter, r *http.Request, 
 	sort := r.URL.Query().Get("sort")
 
 	limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
+	if limit <= 0 {
+		limit = 100
+	}
 	offset, _ := strconv.Atoi(r.URL.Query().Get("offset"))
+	if offset < 0 {
+		offset = 0
+	}
 
 	res, err := h.db.ListBookmarks(user.ID, q, unread, shared, isArchived, sort, limit, offset)
 	if err != nil {
@@ -121,9 +194,12 @@ func (h *BookmarkAPIHandler) handleList(w http.ResponseWriter, r *http.Request, 
 		return
 	}
 
-	// Build next / prev URLs matching DRF format
+	// Build next / prev URLs matching DRF format while preserving query params
 	if offset+limit < res.Count {
-		nextURL := fmt.Sprintf("%s?limit=%d&offset=%d", r.URL.Path, limit, offset+limit)
+		params := r.URL.Query()
+		params.Set("limit", strconv.Itoa(limit))
+		params.Set("offset", strconv.Itoa(offset+limit))
+		nextURL := r.URL.Path + "?" + params.Encode()
 		res.Next = &nextURL
 	}
 	if offset > 0 {
@@ -131,7 +207,10 @@ func (h *BookmarkAPIHandler) handleList(w http.ResponseWriter, r *http.Request, 
 		if prevOffset < 0 {
 			prevOffset = 0
 		}
-		prevURL := fmt.Sprintf("%s?limit=%d&offset=%d", r.URL.Path, limit, prevOffset)
+		params := r.URL.Query()
+		params.Set("limit", strconv.Itoa(limit))
+		params.Set("offset", strconv.Itoa(prevOffset))
+		prevURL := r.URL.Path + "?" + params.Encode()
 		res.Previous = &prevURL
 	}
 
@@ -148,15 +227,24 @@ func (h *BookmarkAPIHandler) handleCheck(w http.ResponseWriter, r *http.Request,
 	existing, _ := h.db.GetBookmarkByURL(user.ID, targetURL)
 	meta := scraper.ScrapeMetadata(targetURL)
 
+	var autoTags []string
+	if profile, err := h.db.GetUserProfile(user.ID); err == nil && profile != nil {
+		autoTags = evaluateAutoTags(profile.AutoTaggingRules, targetURL)
+	}
+	if autoTags == nil {
+		autoTags = []string{}
+	}
+
 	resp := models.CheckResponse{
 		Bookmark: existing,
 		Metadata: meta,
-		AutoTags: []string{},
+		AutoTags: autoTags,
 	}
 	writeJSON(w, http.StatusOK, resp)
 }
 
 func (h *BookmarkAPIHandler) handleCreate(w http.ResponseWriter, r *http.Request, user *models.User) {
+	r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
 	var payload models.CreateBookmarkPayload
 	if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"detail": "Invalid JSON"})
@@ -167,17 +255,43 @@ func (h *BookmarkAPIHandler) handleCreate(w http.ResponseWriter, r *http.Request
 		writeJSON(w, http.StatusBadRequest, map[string]string{"url": "This field is required."})
 		return
 	}
+	if !isValidHTTPURL(payload.URL) {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"url": "URL must start with http:// or https://"})
+		return
+	}
 
-	// Auto-fill title/description from web metadata if not provided
-	if payload.Title == "" && r.URL.Query().Get("disable_scraping") != "true" {
+	// Apply auto-tagging rules if user has them configured
+	if profile, err := h.db.GetUserProfile(user.ID); err == nil && profile != nil {
+		autoTags := evaluateAutoTags(profile.AutoTaggingRules, payload.URL)
+		if len(autoTags) > 0 {
+			seen := make(map[string]struct{}, len(payload.TagNames))
+			for _, t := range payload.TagNames {
+				seen[t] = struct{}{}
+			}
+			for _, at := range autoTags {
+				if _, ok := seen[at]; !ok {
+					payload.TagNames = append(payload.TagNames, at)
+					seen[at] = struct{}{}
+				}
+			}
+		}
+	}
+
+	// Auto-fill title/description/preview from web metadata if not provided
+	if (payload.Title == "" || payload.PreviewImageURL == nil) && r.URL.Query().Get("disable_scraping") != "true" {
 		meta := scraper.ScrapeMetadata(payload.URL)
-		if meta.Title != "" {
-			payload.Title = meta.Title
-		} else {
-			payload.Title = payload.URL
+		if payload.Title == "" {
+			if meta.Title != "" {
+				payload.Title = meta.Title
+			} else {
+				payload.Title = payload.URL
+			}
 		}
 		if payload.Description == "" && meta.Description != "" {
 			payload.Description = meta.Description
+		}
+		if payload.PreviewImageURL == nil && meta.PreviewImage != nil && isValidHTTPURL(*meta.PreviewImage) {
+			payload.PreviewImageURL = meta.PreviewImage
 		}
 	}
 
@@ -200,14 +314,24 @@ func (h *BookmarkAPIHandler) handleGet(w http.ResponseWriter, r *http.Request, u
 }
 
 func (h *BookmarkAPIHandler) handleUpdate(w http.ResponseWriter, r *http.Request, user *models.User, id int64) {
+	r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
 	var payload models.UpdateBookmarkPayload
 	if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"detail": "Invalid JSON"})
 		return
 	}
 
+	if payload.URL != nil && *payload.URL != "" && !isValidHTTPURL(*payload.URL) {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"url": "URL must start with http:// or https://"})
+		return
+	}
+
 	b, err := h.db.UpdateBookmark(user.ID, id, payload)
 	if err != nil {
+		if strings.Contains(err.Error(), "not found") {
+			writeJSON(w, http.StatusNotFound, map[string]string{"detail": "Not found"})
+			return
+		}
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"detail": err.Error()})
 		return
 	}
@@ -224,6 +348,7 @@ func (h *BookmarkAPIHandler) handleDelete(w http.ResponseWriter, r *http.Request
 }
 
 func (h *BookmarkAPIHandler) handleBulk(w http.ResponseWriter, r *http.Request, user *models.User) {
+	r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
 	var payload struct {
 		Action      string  `json:"action"`
 		BookmarkIDs []int64 `json:"bookmark_ids"`
@@ -239,9 +364,9 @@ func (h *BookmarkAPIHandler) handleBulk(w http.ResponseWriter, r *http.Request, 
 		err = h.db.BulkArchive(user.ID, payload.BookmarkIDs, true)
 	case "unarchive":
 		err = h.db.BulkArchive(user.ID, payload.BookmarkIDs, false)
-	case "mark_read":
+	case "mark_read", "mark_as_read":
 		err = h.db.BulkSetUnread(user.ID, payload.BookmarkIDs, false)
-	case "mark_unread":
+	case "mark_unread", "mark_as_unread":
 		err = h.db.BulkSetUnread(user.ID, payload.BookmarkIDs, true)
 	case "delete":
 		err = h.db.BulkDelete(user.ID, payload.BookmarkIDs)

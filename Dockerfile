@@ -1,5 +1,8 @@
 # Stage 1: Build the static Go binary
-FROM golang:alpine AS builder
+FROM --platform=$BUILDPLATFORM golang:alpine AS builder
+
+ARG TARGETOS=linux
+ARG TARGETARCH=amd64
 
 ENV GOTOOLCHAIN=auto
 
@@ -16,7 +19,7 @@ RUN go mod download
 COPY . .
 
 # Build statically linked binary (pure Go, CGO disabled)
-RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-w -s" -o linkding-go .
+RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -ldflags="-w -s" -o linkding-go .
 
 # Stage 2: Minimal runtime image
 FROM alpine:3.21

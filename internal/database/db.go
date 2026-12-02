@@ -103,6 +103,9 @@ func (db *DB) initSchema(cfg *config.Config) error {
 		return fmt.Errorf("schema initialization failed: %w", err)
 	}
 
+	// Safe migration for existing databases
+	_, _ = db.conn.Exec("ALTER TABLE bookmarks ADD COLUMN preview_image_url TEXT NOT NULL DEFAULT ''")
+
 	// Ensure at least one user exists
 	var count int
 	if err := db.conn.QueryRow("SELECT COUNT(*) FROM users").Scan(&count); err != nil {
@@ -303,20 +306,24 @@ func (db *DB) SaveUserProfile(userID int64, profile *models.UserProfile) error {
 func (db *DB) GetBookmarkByURL(userID int64, rawURL string) (*models.Bookmark, error) {
 	normalized := NormalizeURL(rawURL)
 	query := `
-	SELECT id, url, url_normalized, title, description, notes, is_archived, unread, shared, date_added, date_modified
+	SELECT id, url, url_normalized, title, description, notes, preview_image_url, is_archived, unread, shared, date_added, date_modified
 	FROM bookmarks
 	WHERE user_id = ? AND (url_normalized = ? OR url = ?)
 	LIMIT 1
 	`
 	var b models.Bookmark
+	var previewImg string
 	err := db.conn.QueryRow(query, userID, normalized, rawURL).Scan(
-		&b.ID, &b.URL, &b.URLNormalized, &b.Title, &b.Description, &b.Notes,
+		&b.ID, &b.URL, &b.URLNormalized, &b.Title, &b.Description, &b.Notes, &previewImg,
 		&b.IsArchived, &b.Unread, &b.Shared, &b.DateAdded, &b.DateModified,
 	)
 	if err == sql.ErrNoRows {
 		return nil, nil
 	} else if err != nil {
 		return nil, err
+	}
+	if previewImg != "" {
+		b.PreviewImageURL = &previewImg
 	}
 
 	tags, err := db.getBookmarkTags(b.ID)
@@ -329,20 +336,24 @@ func (db *DB) GetBookmarkByURL(userID int64, rawURL string) (*models.Bookmark, e
 
 func (db *DB) GetBookmarkByID(userID int64, id int64) (*models.Bookmark, error) {
 	query := `
-	SELECT id, url, url_normalized, title, description, notes, is_archived, unread, shared, date_added, date_modified
+	SELECT id, url, url_normalized, title, description, notes, preview_image_url, is_archived, unread, shared, date_added, date_modified
 	FROM bookmarks
 	WHERE user_id = ? AND id = ?
 	LIMIT 1
 	`
 	var b models.Bookmark
+	var previewImg string
 	err := db.conn.QueryRow(query, userID, id).Scan(
-		&b.ID, &b.URL, &b.URLNormalized, &b.Title, &b.Description, &b.Notes,
+		&b.ID, &b.URL, &b.URLNormalized, &b.Title, &b.Description, &b.Notes, &previewImg,
 		&b.IsArchived, &b.Unread, &b.Shared, &b.DateAdded, &b.DateModified,
 	)
 	if err == sql.ErrNoRows {
 		return nil, nil
 	} else if err != nil {
 		return nil, err
+	}
+	if previewImg != "" {
+		b.PreviewImageURL = &previewImg
 	}
 
 	tags, err := db.getBookmarkTags(b.ID)
@@ -444,7 +455,7 @@ func (db *DB) ListBookmarks(userID int64, q string, unread, shared string, isArc
 	}
 
 	query := fmt.Sprintf(`
-		SELECT b.id, b.url, b.url_normalized, b.title, b.description, b.notes, b.is_archived, b.unread, b.shared, b.date_added, b.date_modified
+		SELECT b.id, b.url, b.url_normalized, b.title, b.description, b.notes, b.preview_image_url, b.is_archived, b.unread, b.shared, b.date_added, b.date_modified
 		FROM bookmarks b
 		%s
 		ORDER BY %s
@@ -459,23 +470,86 @@ func (db *DB) ListBookmarks(userID int64, q string, unread, shared string, isArc
 	defer rows.Close()
 
 	results := make([]models.Bookmark, 0)
+	ids := make([]int64, 0)
 	for rows.Next() {
 		var b models.Bookmark
+		var previewImg string
 		if err := rows.Scan(
-			&b.ID, &b.URL, &b.URLNormalized, &b.Title, &b.Description, &b.Notes,
+			&b.ID, &b.URL, &b.URLNormalized, &b.Title, &b.Description, &b.Notes, &previewImg,
 			&b.IsArchived, &b.Unread, &b.Shared, &b.DateAdded, &b.DateModified,
 		); err != nil {
 			return nil, err
 		}
-		tags, _ := db.getBookmarkTags(b.ID)
-		b.TagNames = tags
+		if previewImg != "" {
+			img := previewImg
+			b.PreviewImageURL = &img
+		}
+		b.TagNames = make([]string, 0)
 		results = append(results, b)
+		ids = append(ids, b.ID)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	if len(ids) > 0 {
+		tagsMap, err := db.getTagsForBookmarks(ids)
+		if err != nil {
+			return nil, err
+		}
+		for i := range results {
+			if t, ok := tagsMap[results[i].ID]; ok {
+				results[i].TagNames = t
+			}
+		}
 	}
 
 	return &models.PaginatedResponse[models.Bookmark]{
 		Count:   total,
 		Results: results,
 	}, nil
+}
+
+func (db *DB) getTagsForBookmarks(bookmarkIDs []int64) (map[int64][]string, error) {
+	result := make(map[int64][]string, len(bookmarkIDs))
+	if len(bookmarkIDs) == 0 {
+		return result, nil
+	}
+	placeholders, idArgs := buildInClause(bookmarkIDs)
+	query := fmt.Sprintf(`
+		SELECT bt.bookmark_id, t.name
+		FROM bookmark_tags bt
+		JOIN tags t ON t.id = bt.tag_id
+		WHERE bt.bookmark_id IN (%s)
+		ORDER BY LOWER(t.name) ASC
+	`, placeholders)
+	rows, err := db.conn.Query(query, idArgs...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var bID int64
+		var name string
+		if err := rows.Scan(&bID, &name); err != nil {
+			return nil, err
+		}
+		result[bID] = append(result[bID], name)
+	}
+	return result, rows.Err()
+}
+
+func (db *DB) GetBookmarkCounts(userID int64) (allCount, unreadCount, archivedCount int, err error) {
+	err = db.conn.QueryRow(`
+		SELECT
+			COALESCE(SUM(CASE WHEN is_archived = 0 THEN 1 ELSE 0 END), 0),
+			COALESCE(SUM(CASE WHEN is_archived = 0 AND unread = 1 THEN 1 ELSE 0 END), 0),
+			COALESCE(SUM(CASE WHEN is_archived = 1 THEN 1 ELSE 0 END), 0)
+		FROM bookmarks
+		WHERE user_id = ?
+	`, userID).Scan(&allCount, &unreadCount, &archivedCount)
+	return
 }
 
 func (db *DB) CreateBookmark(userID int64, p models.CreateBookmarkPayload) (*models.Bookmark, error) {
@@ -503,10 +577,15 @@ func (db *DB) CreateBookmark(userID int64, p models.CreateBookmarkPayload) (*mod
 	}
 	defer tx.Rollback()
 
+	previewImg := ""
+	if p.PreviewImageURL != nil {
+		previewImg = *p.PreviewImageURL
+	}
+
 	res, err := tx.Exec(`
-		INSERT INTO bookmarks (url, url_normalized, title, description, notes, is_archived, unread, shared, date_added, date_modified, user_id)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-	`, p.URL, norm, p.Title, p.Description, p.Notes, p.IsArchived, p.Unread, p.Shared, now, now, userID)
+		INSERT INTO bookmarks (url, url_normalized, title, description, notes, preview_image_url, is_archived, unread, shared, date_added, date_modified, user_id)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+	`, p.URL, norm, p.Title, p.Description, p.Notes, previewImg, p.IsArchived, p.Unread, p.Shared, now, now, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -632,8 +711,14 @@ func (db *DB) DeleteBookmark(userID int64, id int64) error {
 
 func (db *DB) ArchiveBookmark(userID int64, id int64, archive bool) error {
 	now := time.Now().UTC()
-	_, err := db.conn.Exec("UPDATE bookmarks SET is_archived = ?, date_modified = ? WHERE id = ? AND user_id = ?", archive, now, id, userID)
-	return err
+	res, err := db.conn.Exec("UPDATE bookmarks SET is_archived = ?, date_modified = ? WHERE id = ? AND user_id = ?", archive, now, id, userID)
+	if err != nil {
+		return err
+	}
+	if n, err := res.RowsAffected(); err == nil && n == 0 {
+		return sql.ErrNoRows
+	}
+	return nil
 }
 
 func (db *DB) ListTags(userID int64, limit, offset int) (*models.PaginatedResponse[models.Tag], error) {
@@ -668,6 +753,9 @@ func (db *DB) ListTags(userID int64, limit, offset int) (*models.PaginatedRespon
 			tags = append(tags, t)
 		}
 	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
 
 	return &models.PaginatedResponse[models.Tag]{
 		Count:   total,
@@ -686,23 +774,33 @@ func (db *DB) GetOrCreateTag(userID int64, name string) (*models.Tag, error) {
 }
 
 func (db *DB) DeleteTag(userID int64, id int64) error {
-	_, err := db.conn.Exec("DELETE FROM tags WHERE id = ? AND user_id = ?", id, userID)
-	return err
+	res, err := db.conn.Exec("DELETE FROM tags WHERE id = ? AND user_id = ?", id, userID)
+	if err != nil {
+		return err
+	}
+	if n, err := res.RowsAffected(); err == nil && n == 0 {
+		return sql.ErrNoRows
+	}
+	return nil
+}
+
+func buildInClause(ids []int64) (string, []any) {
+	placeholders := make([]string, len(ids))
+	args := make([]any, len(ids))
+	for i, id := range ids {
+		placeholders[i] = "?"
+		args[i] = id
+	}
+	return strings.Join(placeholders, ","), args
 }
 
 func (db *DB) BulkArchive(userID int64, ids []int64, archive bool) error {
 	if len(ids) == 0 {
 		return nil
 	}
-	placeholders := make([]string, len(ids))
-	args := make([]any, len(ids)+2)
-	args[0] = archive
-	args[1] = userID
-	for i, id := range ids {
-		placeholders[i] = "?"
-		args[i+2] = id
-	}
-	query := fmt.Sprintf("UPDATE bookmarks SET is_archived = ?, date_modified = datetime('now') WHERE user_id = ? AND id IN (%s)", strings.Join(placeholders, ","))
+	ph, idArgs := buildInClause(ids)
+	args := append([]any{archive, time.Now().UTC(), userID}, idArgs...)
+	query := fmt.Sprintf("UPDATE bookmarks SET is_archived = ?, date_modified = ? WHERE user_id = ? AND id IN (%s)", ph)
 	_, err := db.conn.Exec(query, args...)
 	return err
 }
@@ -711,15 +809,9 @@ func (db *DB) BulkSetUnread(userID int64, ids []int64, unread bool) error {
 	if len(ids) == 0 {
 		return nil
 	}
-	placeholders := make([]string, len(ids))
-	args := make([]any, len(ids)+2)
-	args[0] = unread
-	args[1] = userID
-	for i, id := range ids {
-		placeholders[i] = "?"
-		args[i+2] = id
-	}
-	query := fmt.Sprintf("UPDATE bookmarks SET unread = ?, date_modified = datetime('now') WHERE user_id = ? AND id IN (%s)", strings.Join(placeholders, ","))
+	ph, idArgs := buildInClause(ids)
+	args := append([]any{unread, time.Now().UTC(), userID}, idArgs...)
+	query := fmt.Sprintf("UPDATE bookmarks SET unread = ?, date_modified = ? WHERE user_id = ? AND id IN (%s)", ph)
 	_, err := db.conn.Exec(query, args...)
 	return err
 }
@@ -728,14 +820,9 @@ func (db *DB) BulkDelete(userID int64, ids []int64) error {
 	if len(ids) == 0 {
 		return nil
 	}
-	placeholders := make([]string, len(ids))
-	args := make([]any, len(ids)+1)
-	args[0] = userID
-	for i, id := range ids {
-		placeholders[i] = "?"
-		args[i+1] = id
-	}
-	query := fmt.Sprintf("DELETE FROM bookmarks WHERE user_id = ? AND id IN (%s)", strings.Join(placeholders, ","))
+	ph, idArgs := buildInClause(ids)
+	args := append([]any{userID}, idArgs...)
+	query := fmt.Sprintf("DELETE FROM bookmarks WHERE user_id = ? AND id IN (%s)", ph)
 	_, err := db.conn.Exec(query, args...)
 	return err
 }

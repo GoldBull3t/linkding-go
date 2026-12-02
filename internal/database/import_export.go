@@ -45,14 +45,38 @@ func (db *DB) ExportNetscapeHTML(userID int64) ([]byte, error) {
 }
 
 // ImportNetscapeHTML reads an HTML stream and imports all found bookmarks
-func (db *DB) ImportNetscapeHTML(userID int64, r io.Reader) (int, error) {
+func (db *DB) ImportNetscapeHTML(userID int64, r io.Reader, defaultShared bool) (int, error) {
 	z := nethtml.NewTokenizer(r)
-	importedCount := 0
 
-	var currentHREF string
-	var currentTags string
-	var currentTitle string
-	var inA bool
+	type parsedItem struct {
+		url         string
+		title       string
+		description string
+		tags        []string
+		shared      bool
+	}
+
+	var items []parsedItem
+	var current *parsedItem
+	var inA, inDD bool
+	var currentTitle, currentDesc strings.Builder
+
+	flushCurrent := func() {
+		if current != nil && current.url != "" {
+			t := strings.TrimSpace(currentTitle.String())
+			if t == "" {
+				t = current.url
+			}
+			current.title = t
+			current.description = strings.TrimSpace(currentDesc.String())
+			items = append(items, *current)
+		}
+		current = nil
+		currentTitle.Reset()
+		currentDesc.Reset()
+		inA = false
+		inDD = false
+	}
 
 	for {
 		tt := z.Next()
@@ -64,56 +88,65 @@ func (db *DB) ImportNetscapeHTML(userID int64, r io.Reader) (int, error) {
 		case nethtml.StartTagToken:
 			tok := z.Token()
 			if strings.EqualFold(tok.Data, "a") {
+				flushCurrent()
 				inA = true
-				currentHREF = ""
-				currentTags = ""
-				currentTitle = ""
-
+				item := &parsedItem{shared: defaultShared}
 				for _, attr := range tok.Attr {
 					key := strings.ToLower(attr.Key)
-					if key == "href" {
-						currentHREF = attr.Val
-					} else if key == "tags" {
-						currentTags = attr.Val
+					switch key {
+					case "href":
+						item.url = strings.TrimSpace(attr.Val)
+					case "tags":
+						for _, t := range strings.Split(attr.Val, ",") {
+							if trimmed := strings.TrimSpace(t); trimmed != "" {
+								item.tags = append(item.tags, trimmed)
+							}
+						}
+					case "shared":
+						if attr.Val == "1" || strings.EqualFold(attr.Val, "true") {
+							item.shared = true
+						}
 					}
 				}
+				current = item
+			} else if strings.EqualFold(tok.Data, "dd") && current != nil {
+				inA = false
+				inDD = true
+			} else if strings.EqualFold(tok.Data, "dt") || strings.EqualFold(tok.Data, "dl") {
+				inDD = false
 			}
 		case nethtml.TextToken:
 			if inA {
-				currentTitle += z.Token().Data
+				currentTitle.WriteString(z.Token().Data)
+			} else if inDD {
+				currentDesc.WriteString(z.Token().Data)
 			}
 		case nethtml.EndTagToken:
 			tok := z.Token()
-			if strings.EqualFold(tok.Data, "a") && inA {
+			if strings.EqualFold(tok.Data, "a") {
 				inA = false
-				if currentHREF != "" {
-					tagList := make([]string, 0)
-					if currentTags != "" {
-						for _, t := range strings.Split(currentTags, ",") {
-							trimmed := strings.TrimSpace(t)
-							if trimmed != "" {
-								tagList = append(tagList, trimmed)
-							}
-						}
-					}
-
-					title := strings.TrimSpace(currentTitle)
-					if title == "" {
-						title = currentHREF
-					}
-
-					payload := models.CreateBookmarkPayload{
-						URL:      currentHREF,
-						Title:    title,
-						TagNames: tagList,
-					}
-
-					_, err := db.CreateBookmark(userID, payload)
-					if err == nil {
-						importedCount++
-					}
-				}
+			} else if strings.EqualFold(tok.Data, "dd") {
+				inDD = false
 			}
+		}
+	}
+	flushCurrent()
+
+	importedCount := 0
+	for _, it := range items {
+		lowerURL := strings.ToLower(it.url)
+		if !strings.HasPrefix(lowerURL, "http://") && !strings.HasPrefix(lowerURL, "https://") {
+			continue
+		}
+		payload := models.CreateBookmarkPayload{
+			URL:         it.url,
+			Title:       it.title,
+			Description: it.description,
+			Shared:      it.shared,
+			TagNames:    it.tags,
+		}
+		if _, err := db.CreateBookmark(userID, payload); err == nil {
+			importedCount++
 		}
 	}
 

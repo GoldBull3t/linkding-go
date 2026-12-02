@@ -1,8 +1,10 @@
 package scraper
 
 import (
-	"crypto/tls"
+	"context"
+	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"strings"
@@ -13,21 +15,54 @@ import (
 	"golang.org/x/net/html"
 )
 
+func isBlockedIP(ip net.IP) bool {
+	return ip.IsLoopback() || ip.IsPrivate() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() || ip.IsUnspecified() || ip.IsMulticast()
+}
+
+var safeDialer = &net.Dialer{Timeout: 4 * time.Second}
+
 var httpClient = &http.Client{
 	Timeout: 5 * time.Second,
 	Transport: &http.Transport{
-		TLSClientConfig: &tls.Config{InsecureSkipVerify: true}, // Allow local/self-signed certs
+		DialContext: func(ctx context.Context, network, addr string) (net.Conn, error) {
+			host, port, err := net.SplitHostPort(addr)
+			if err != nil {
+				return nil, err
+			}
+			ips, err := net.DefaultResolver.LookupIPAddr(ctx, host)
+			if err != nil {
+				return nil, err
+			}
+			for _, ip := range ips {
+				if isBlockedIP(ip.IP) {
+					return nil, fmt.Errorf("blocked private or loopback IP: %s", ip.IP.String())
+				}
+			}
+			if len(ips) == 0 {
+				return nil, fmt.Errorf("no IP addresses resolved for %s", host)
+			}
+			return safeDialer.DialContext(ctx, network, net.JoinHostPort(ips[0].IP.String(), port))
+		},
+	},
+	CheckRedirect: func(req *http.Request, via []*http.Request) error {
+		if len(via) >= 5 {
+			return fmt.Errorf("too many redirects")
+		}
+		if req.URL.Scheme != "http" && req.URL.Scheme != "https" {
+			return fmt.Errorf("unsupported redirect scheme: %s", req.URL.Scheme)
+		}
+		return nil
 	},
 }
 
-// ScrapeMetadata fetches a website and extracts its title and description
+// ScrapeMetadata fetches a website and extracts its title, description, and preview image
 func ScrapeMetadata(targetURL string) models.WebsiteMetadata {
 	res := models.WebsiteMetadata{
 		URL: targetURL,
 	}
 
 	parsed, err := url.Parse(targetURL)
-	if err != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") {
+	if err != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") || parsed.Host == "" {
 		return res
 	}
 
@@ -50,7 +85,8 @@ func ScrapeMetadata(targetURL string) models.WebsiteMetadata {
 
 	z := html.NewTokenizer(limitedReader)
 	var inTitle bool
-	var title, desc, ogTitle, ogDesc string
+	var titleBuilder strings.Builder
+	var desc, ogTitle, ogDesc, ogImage string
 
 	for {
 		tt := z.Next()
@@ -81,11 +117,13 @@ func ScrapeMetadata(targetURL string) models.WebsiteMetadata {
 					ogDesc = content
 				} else if property == "og:title" && ogTitle == "" {
 					ogTitle = content
+				} else if property == "og:image" && ogImage == "" {
+					ogImage = content
 				}
 			}
 		case html.TextToken:
-			if inTitle && title == "" {
-				title = strings.TrimSpace(z.Token().Data)
+			if inTitle {
+				titleBuilder.WriteString(z.Token().Data)
 			}
 		case html.EndTagToken:
 			tok := z.Token()
@@ -100,16 +138,22 @@ func ScrapeMetadata(targetURL string) models.WebsiteMetadata {
 	}
 
 Done:
+	title := strings.TrimSpace(titleBuilder.String())
 	if title != "" {
 		res.Title = title
 	} else if ogTitle != "" {
-		res.Title = ogTitle
+		res.Title = strings.TrimSpace(ogTitle)
 	}
 
 	if desc != "" {
-		res.Description = desc
+		res.Description = strings.TrimSpace(desc)
 	} else if ogDesc != "" {
-		res.Description = ogDesc
+		res.Description = strings.TrimSpace(ogDesc)
+	}
+
+	if ogImage != "" {
+		trimmedImg := strings.TrimSpace(ogImage)
+		res.PreviewImage = &trimmedImg
 	}
 
 	return res

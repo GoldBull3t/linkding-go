@@ -5,1059 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, minimal-ui">
   <title>linkding &bull; Personal Workstation</title>
   <link rel="icon" href="/static/favicon.ico">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/app.css">
   <style id="userCustomCSS"></style>
-  <style>
-    :root {
-      --bg: #07080b;
-      --bg-subtle: #0d0f15;
-      --surface: #11141c;
-      --surface-raised: #161a25;
-      --surface-hover: #1c2231;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-subtle: rgba(255, 255, 255, 0.04);
-      --border-focus: #f59e0b;
-      --text: #f9fafb;
-      --text-secondary: #9ca3af;
-      --text-muted: #6b7280;
-      --accent: #f59e0b;
-      --accent-hover: #d97706;
-      --accent-subtle: rgba(245, 158, 11, 0.12);
-      --accent-glow: rgba(245, 158, 11, 0.22);
-      --cyan: #06b6d4;
-      --cyan-subtle: rgba(6, 182, 212, 0.12);
-      --emerald: #10b981;
-      --emerald-subtle: rgba(16, 185, 129, 0.12);
-      --danger: #f43f5e;
-      --danger-subtle: rgba(244, 63, 94, 0.12);
-      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
-      --font-editorial: 'Newsreader', serif;
-      --radius-sm: 6px;
-      --radius-md: 10px;
-      --radius-lg: 16px;
-      --radius-xl: 20px;
-      --header-h: 64px;
-      --sidebar-w: 260px;
-      --inspector-w: 430px;
-    }
-
-    [data-theme="light"] {
-      --bg: #f8f9fa;
-      --bg-subtle: #f1f3f5;
-      --surface: #ffffff;
-      --surface-raised: #ffffff;
-      --surface-hover: #f1f4f8;
-      --border: #e2e8f0;
-      --border-subtle: #edf2f7;
-      --border-focus: #d97706;
-      --text: #090a0d;
-      --text-secondary: #4b5563;
-      --text-muted: #9ca3af;
-      --accent: #d97706;
-      --accent-hover: #b45309;
-      --accent-subtle: rgba(217, 119, 6, 0.1);
-      --accent-glow: rgba(217, 119, 6, 0.18);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: radial-gradient(ellipse 70% 30% at 50% -10%, rgba(245, 158, 11, 0.05) 0%, transparent 70%), var(--bg);
-      color: var(--text);
-      font-family: var(--font-sans);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
-      letter-spacing: -0.015em;
-    }
-
-    /* Top Navigation Bar */
-    header.top-bar {
-      height: var(--header-h);
-      background: rgba(17, 20, 28, 0.85);
-      backdrop-filter: blur(20px);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 1.5rem;
-      gap: 1.5rem;
-    }
-    [data-theme="light"] header.top-bar {
-      background: rgba(255, 255, 255, 0.85);
-    }
-
-    .brand-cluster {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      text-decoration: none;
-      color: var(--text);
-      cursor: pointer;
-    }
-    .brand-icon-box {
-      width: 34px; height: 34px;
-      background: linear-gradient(135deg, #181d2c, #0e1118);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      border-radius: 9px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 12px var(--accent-glow);
-    }
-    .brand-icon-box svg { width: 18px; height: 18px; color: var(--accent); }
-    .brand-text {
-      font-size: 1.15rem;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-    }
-    
-    /* Command Omnibar */
-    .omnibar-cluster {
-      flex: 1;
-      max-width: 600px;
-      position: relative;
-    }
-    .omnibar {
-      height: 40px;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      display: flex;
-      align-items: center;
-      padding: 0 0.85rem;
-      gap: 0.65rem;
-      transition: all 0.15s ease;
-    }
-    .omnibar:focus-within, .omnibar:hover {
-      border-color: var(--border-focus);
-      box-shadow: 0 0 0 3px var(--accent-glow);
-      background: var(--surface);
-    }
-    .omnibar svg { color: var(--text-muted); flex-shrink: 0; }
-    .omnibar-input {
-      flex: 1;
-      background: transparent;
-      border: none;
-      color: var(--text);
-      font-size: 0.88rem;
-      font-family: inherit;
-    }
-    .omnibar-input:focus { outline: none; }
-    .omnibar-input::placeholder { color: var(--text-muted); }
-    .kbd-chip {
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      font-weight: 600;
-      background: var(--surface-raised);
-      border: 1px solid var(--border);
-      padding: 0.15rem 0.45rem;
-      border-radius: 5px;
-      color: var(--text-secondary);
-      cursor: pointer;
-    }
-
-    /* Top Controls */
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.65rem;
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.45rem;
-      height: 38px;
-      padding: 0 0.95rem;
-      border-radius: var(--radius-md);
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      border: 1px solid transparent;
-      transition: all 0.15s ease;
-      text-decoration: none;
-      white-space: nowrap;
-      font-family: inherit;
-    }
-    .btn-accent {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: #07080b;
-      font-weight: 700;
-      box-shadow: 0 4px 12px var(--accent-glow);
-    }
-    .btn-accent:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 16px var(--accent-glow);
-      filter: brightness(1.05);
-    }
-    .btn-ghost {
-      background: var(--surface);
-      border-color: var(--border);
-      color: var(--text-secondary);
-    }
-    .btn-ghost:hover {
-      background: var(--surface-hover);
-      color: var(--text);
-      border-color: rgba(255, 255, 255, 0.15);
-    }
-    .btn-icon {
-      width: 38px;
-      padding: 0;
-    }
-
-    /* Main Workspace Layout */
-    .workspace {
-      display: flex;
-      flex: 1;
-      max-width: 1600px;
-      margin: 0 auto;
-      width: 100%;
-      padding: 1.5rem;
-      gap: 1.5rem;
-      position: relative;
-    }
-
-    /* Sidebar Navigation */
-    aside.sidebar {
-      width: var(--sidebar-w);
-      flex-shrink: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 1.5rem;
-      transition: all 0.2s ease;
-    }
-    aside.sidebar.collapsed {
-      width: 50px;
-      overflow: hidden;
-    }
-    aside.sidebar.collapsed .nav-item span,
-    aside.sidebar.collapsed .nav-label,
-    aside.sidebar.collapsed .domain-list,
-    aside.sidebar.collapsed .tags-list {
-      display: none;
-    }
-    aside.sidebar.collapsed .nav-item {
-      justify-content: center;
-      padding: 0.65rem 0;
-    }
-
-    .nav-group { display: flex; flex-direction: column; gap: 0.2rem; }
-    .nav-label {
-      font-size: 0.7rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-muted);
-      padding: 0.3rem 0.65rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .nav-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0.55rem 0.75rem;
-      border-radius: var(--radius-md);
-      font-size: 0.88rem;
-      font-weight: 500;
-      color: var(--text-secondary);
-      cursor: pointer;
-      text-decoration: none;
-      transition: all 0.15s ease;
-    }
-    .nav-item-left {
-      display: flex;
-      align-items: center;
-      gap: 0.65rem;
-    }
-    .nav-item:hover {
-      background: var(--surface-hover);
-      color: var(--text);
-    }
-    .nav-item.active {
-      background: var(--accent-subtle);
-      color: var(--accent);
-      font-weight: 600;
-    }
-    .badge-count {
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      background: rgba(255, 255, 255, 0.06);
-      padding: 0.1rem 0.45rem;
-      border-radius: 9999px;
-      color: var(--text-muted);
-    }
-    .nav-item.active .badge-count {
-      background: var(--accent);
-      color: #07080b;
-      font-weight: 700;
-    }
-
-    /* Domain List in Sidebar */
-    .domain-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.2rem;
-      max-height: 220px;
-      overflow-y: auto;
-      padding-right: 0.25rem;
-    }
-    .domain-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0.4rem 0.65rem;
-      border-radius: var(--radius-sm);
-      font-size: 0.82rem;
-      color: var(--text-secondary);
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .domain-row:hover { background: var(--surface-hover); color: var(--text); }
-    .domain-row.active { background: var(--accent-subtle); color: var(--accent); font-weight: 600; }
-    .domain-meta { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
-    .domain-fav { width: 14px; height: 14px; border-radius: 3px; flex-shrink: 0; }
-    .domain-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--font-mono); font-size: 0.76rem; }
-
-    /* Tags Cloud in Sidebar */
-    .tags-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.2rem;
-      max-height: 240px;
-      overflow-y: auto;
-      padding-right: 0.25rem;
-    }
-    .tag-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0.4rem 0.65rem;
-      border-radius: var(--radius-sm);
-      font-size: 0.82rem;
-      color: var(--text-secondary);
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .tag-row:hover { background: var(--surface-hover); color: var(--text); }
-    .tag-row.active { background: var(--accent-subtle); color: var(--accent); font-weight: 600; }
-    .tag-indicator { width: 6px; height: 6px; border-radius: 50%; margin-right: 0.45rem; display: inline-block; }
-    .tag-group-header {
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      color: var(--accent);
-      padding: 0.4rem 0.65rem 0.15rem;
-      font-weight: 700;
-    }
-
-    /* Center Feed Area */
-    main.stream-area {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
-
-    /* Filter & View Toolbar */
-    .filter-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      padding-bottom: 0.5rem;
-    }
-    .filter-breadcrumbs {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-    .view-title {
-      font-size: 1.15rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-    .filter-tag-pill {
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      background: var(--accent-subtle);
-      border: 1px solid var(--accent);
-      color: var(--accent);
-      padding: 0.2rem 0.6rem;
-      border-radius: 9999px;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-    }
-    .filter-tag-pill button {
-      background: none; border: none; color: inherit; cursor: pointer; padding: 0; font-size: 0.85rem;
-    }
-
-    .toolbar-right {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-    .sort-select {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 0.4rem 0.75rem;
-      border-radius: var(--radius-md);
-      font-size: 0.82rem;
-      font-family: inherit;
-      cursor: pointer;
-    }
-    .view-mode-btn {
-      width: 34px; height: 34px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-secondary);
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .view-mode-btn.active {
-      background: var(--accent-subtle);
-      color: var(--accent);
-      border-color: var(--accent);
-    }
-
-    /* Table / Stream View */
-    .stream-feed {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-    }
-
-    /* List Item Row */
-    .stream-row {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 0.85rem 1.15rem;
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      cursor: pointer;
-      position: relative;
-      transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .stream-row:hover {
-      background: var(--surface-hover);
-      border-color: rgba(245, 158, 11, 0.3);
-      transform: translateY(-1px);
-    }
-    .stream-row.keyboard-active {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px var(--accent-glow);
-    }
-    .stream-row.active-inspected {
-      border-color: var(--cyan);
-      box-shadow: 0 0 0 2px var(--cyan-subtle);
-    }
-    .stream-row.selected {
-      background: rgba(245, 158, 11, 0.04);
-      border-color: var(--accent);
-    }
-
-    .row-check {
-      width: 17px; height: 17px;
-      accent-color: var(--accent);
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .row-favicon {
-      width: 18px; height: 18px;
-      border-radius: 4px;
-      flex-shrink: 0;
-      background: var(--bg-subtle);
-    }
-    .row-body {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 0.3rem;
-    }
-    .row-primary {
-      display: flex;
-      align-items: baseline;
-      gap: 0.65rem;
-      min-width: 0;
-    }
-    .row-title {
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: var(--text);
-      text-decoration: none;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .row-title:hover { color: var(--accent); }
-    .row-host {
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      flex-shrink: 0;
-    }
-    .row-url-line {
-      font-family: var(--font-mono);
-      font-size: 0.73rem;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      text-decoration: none;
-    }
-    .row-url-line:hover { color: var(--accent); }
-    .row-unread-dot {
-      width: 7px; height: 7px;
-      border-radius: 50%;
-      background: var(--accent);
-      flex-shrink: 0;
-    }
-    .row-archived-pill {
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text-muted);
-      padding: 0.1rem 0.4rem;
-      border-radius: 4px;
-      flex-shrink: 0;
-    }
-
-    .row-meta-line {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-    .row-desc-teaser {
-      color: var(--text-secondary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 500px;
-    }
-    .row-permanent-notes {
-      font-family: var(--font-editorial);
-      font-size: 0.92rem;
-      background: var(--bg-subtle);
-      border-left: 2px solid var(--accent);
-      padding: 0.35rem 0.65rem;
-      border-radius: 4px;
-      color: var(--text-secondary);
-      margin-top: 0.2rem;
-    }
-    .row-tags-cluster {
-      display: flex;
-      align-items: center;
-      gap: 0.35rem;
-      flex-wrap: wrap;
-    }
-    .tag-chip {
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      padding: 0.1rem 0.45rem;
-      border-radius: 4px;
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--text-secondary);
-      cursor: pointer;
-      transition: all 0.1s ease;
-    }
-    .tag-chip:hover {
-      background: var(--accent-subtle);
-      color: var(--accent);
-    }
-
-    /* Actions Hover Cluster on Row */
-    .row-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.35rem;
-      opacity: 0;
-      transition: opacity 0.15s ease;
-    }
-    .stream-row:hover .row-actions { opacity: 1; }
-    .row-action-btn {
-      width: 30px; height: 30px;
-      border-radius: 6px;
-      background: var(--surface-raised);
-      border: 1px solid var(--border);
-      color: var(--text-secondary);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: all 0.1s ease;
-    }
-    .row-action-btn:hover {
-      background: var(--surface-hover);
-      color: var(--text);
-      border-color: rgba(255, 255, 255, 0.2);
-    }
-
-    /* Bento Grid View */
-    .stream-feed.grid-view {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-      gap: 1.15rem;
-    }
-    .stream-feed.grid-view .stream-row {
-      flex-direction: column;
-      align-items: flex-start;
-      padding: 1.25rem;
-      gap: 0.75rem;
-    }
-    .stream-feed.grid-view .row-body { width: 100%; }
-    .stream-feed.grid-view .row-primary {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 0.35rem;
-    }
-    .stream-feed.grid-view .row-title {
-      font-size: 1.05rem;
-      white-space: normal;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-    }
-    .stream-feed.grid-view .row-desc-teaser {
-      white-space: normal;
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      max-width: 100%;
-      margin: 0.35rem 0;
-    }
-    .stream-feed.grid-view .row-actions {
-      opacity: 1;
-      width: 100%;
-      justify-content: flex-end;
-      border-top: 1px solid var(--border-subtle);
-      padding-top: 0.65rem;
-      margin-top: 0.35rem;
-    }
-
-    /* Slide-over Inspector Drawer (Right) */
-    .inspector-drawer {
-      width: var(--inspector-w);
-      background: var(--surface);
-      border-left: 1px solid var(--border);
-      position: fixed;
-      top: var(--header-h);
-      bottom: 0;
-      right: 0;
-      transform: translateX(100%);
-      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-      z-index: 50;
-      display: flex;
-      flex-direction: column;
-      box-shadow: -15px 0 35px rgba(0, 0, 0, 0.6);
-      backdrop-filter: blur(25px);
-    }
-    .inspector-drawer.open {
-      transform: translateX(0);
-    }
-    .inspector-header {
-      padding: 1.25rem 1.5rem;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .inspector-content {
-      flex: 1;
-      overflow-y: auto;
-      padding: 1.5rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1.5rem;
-    }
-    .inspector-meta-box {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 1rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.65rem;
-      font-size: 0.82rem;
-    }
-    .meta-row {
-      display: flex;
-      justify-content: space-between;
-      color: var(--text-muted);
-    }
-    .meta-val {
-      font-family: var(--font-mono);
-      color: var(--text);
-    }
-    .inspector-notes-box {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-    }
-    .notes-textarea {
-      width: 100%;
-      height: 120px;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      color: var(--text);
-      font-family: var(--font-sans);
-      padding: 0.85rem;
-      font-size: 0.88rem;
-      resize: vertical;
-    }
-    .notes-textarea:focus { outline: none; border-color: var(--accent); }
-
-    /* Floating Bulk Action Dock */
-    .bulk-dock {
-      position: fixed;
-      bottom: 2rem;
-      left: 50%;
-      transform: translateX(-50%) translateY(120px);
-      background: var(--surface-raised);
-      border: 1px solid var(--accent);
-      border-radius: 9999px;
-      padding: 0.5rem 1.25rem;
-      display: flex;
-      align-items: center;
-      gap: 0.85rem;
-      box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.8), 0 0 25px var(--accent-glow);
-      z-index: 60;
-      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .bulk-dock.open { transform: translateX(-50%) translateY(0); }
-    .bulk-count-badge {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--accent);
-      background: var(--accent-subtle);
-      padding: 0.25rem 0.65rem;
-      border-radius: 9999px;
-    }
-    .bulk-btn {
-      background: none;
-      border: none;
-      color: var(--text);
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 0.35rem;
-      padding: 0.35rem 0.65rem;
-      border-radius: var(--radius-sm);
-      transition: all 0.1s ease;
-    }
-    .bulk-btn:hover { background: var(--surface-hover); color: var(--accent); }
-
-    /* Modals & Dialogs */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.75);
-      backdrop-filter: blur(8px);
-      z-index: 70;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 1.5rem;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-xl);
-      padding: 2.25rem;
-      width: 100%;
-      max-width: 540px;
-      box-shadow: 0 40px 80px -20px rgba(0, 0, 0, 0.9);
-      position: relative;
-    }
-    .modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 1.5rem;
-    }
-    .modal-title { font-size: 1.25rem; font-weight: 700; }
-    
-    /* Command Palette (Spotlight) */
-    .spotlight-card {
-      max-width: 620px;
-      padding: 0;
-      overflow: hidden;
-      border-radius: var(--radius-lg);
-    }
-    .spotlight-input-row {
-      display: flex;
-      align-items: center;
-      padding: 1.15rem 1.35rem;
-      border-bottom: 1px solid var(--border);
-      gap: 0.85rem;
-    }
-    .spotlight-input {
-      flex: 1;
-      background: none;
-      border: none;
-      color: var(--text);
-      font-size: 1.05rem;
-      font-family: inherit;
-    }
-    .spotlight-input:focus { outline: none; }
-    .spotlight-results {
-      max-height: 380px;
-      overflow-y: auto;
-      padding: 0.5rem;
-    }
-    .spotlight-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0.65rem 0.85rem;
-      border-radius: var(--radius-md);
-      font-size: 0.88rem;
-      color: var(--text-secondary);
-      cursor: pointer;
-    }
-    .spotlight-item:hover, .spotlight-item.active {
-      background: var(--accent-subtle);
-      color: var(--accent);
-    }
-
-    /* Settings Wide Modal Layout */
-    .settings-dialog-card {
-      max-width: 900px;
-      width: 100%;
-      padding: 0;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      max-height: 85vh;
-    }
-    .settings-header {
-      padding: 1.25rem 1.75rem;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .settings-body {
-      display: flex;
-      flex: 1;
-      min-height: 0;
-    }
-    .settings-tabs-sidebar {
-      width: 220px;
-      background: var(--bg-subtle);
-      border-right: 1px solid var(--border);
-      padding: 1rem 0.65rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.25rem;
-      overflow-y: auto;
-      flex-shrink: 0;
-    }
-    .settings-tab-btn {
-      display: flex;
-      align-items: center;
-      gap: 0.65rem;
-      padding: 0.55rem 0.75rem;
-      border-radius: var(--radius-md);
-      font-size: 0.84rem;
-      font-weight: 500;
-      color: var(--text-secondary);
-      background: none;
-      border: none;
-      cursor: pointer;
-      text-align: left;
-      transition: all 0.15s ease;
-      width: 100%;
-    }
-    .settings-tab-btn:hover { background: var(--surface-hover); color: var(--text); }
-    .settings-tab-btn.active {
-      background: var(--accent-subtle);
-      color: var(--accent);
-      font-weight: 600;
-    }
-    .settings-tab-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
-
-    .settings-tab-pane {
-      flex: 1;
-      padding: 1.75rem 2rem;
-      overflow-y: auto;
-      display: none;
-      flex-direction: column;
-      gap: 1.5rem;
-    }
-    .settings-tab-pane.active { display: flex; }
-
-    .setting-section-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      letter-spacing: -0.015em;
-      margin-bottom: 0.35rem;
-    }
-    .setting-row {
-      display: flex;
-      flex-direction: column;
-      gap: 0.4rem;
-      padding-bottom: 1.25rem;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-    .setting-row:last-child { border-bottom: none; padding-bottom: 0; }
-    .setting-label {
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--text);
-    }
-    .setting-desc {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      line-height: 1.4;
-    }
-    .setting-ctrl {
-      margin-top: 0.35rem;
-    }
-    .setting-select, .setting-input, .setting-textarea {
-      width: 100%;
-      max-width: 420px;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 0.6rem 0.85rem;
-      color: #fff;
-      font-family: inherit;
-      font-size: 0.88rem;
-    }
-    .setting-textarea {
-      max-width: 100%;
-      font-family: var(--font-mono);
-      font-size: 0.82rem;
-      resize: vertical;
-    }
-    .setting-select:focus, .setting-input:focus, .setting-textarea:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
-    .setting-switch-row {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 1.5rem;
-    }
-    .custom-switch {
-      width: 18px; height: 18px;
-      accent-color: var(--accent);
-      cursor: pointer;
-      margin-top: 0.2rem;
-    }
-
-    .settings-footer {
-      padding: 1rem 1.75rem;
-      border-top: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--bg-subtle);
-    }
-
-    /* Live Scrape Indicator */
-    .scrape-status-pill {
-      display: none;
-      align-items: center;
-      gap: 0.5rem;
-      font-size: 0.78rem;
-      color: var(--accent);
-      background: var(--accent-subtle);
-      padding: 0.45rem 0.85rem;
-      border-radius: var(--radius-sm);
-      margin-bottom: 1rem;
-    }
-    .scrape-status-pill.active { display: flex; }
-
-    /* Toast Container */
-    .toast-tray {
-      position: fixed;
-      bottom: 2rem;
-      right: 2rem;
-      z-index: 100;
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      pointer-events: none;
-    }
-    .toast-msg {
-      background: var(--surface-raised);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--accent);
-      padding: 0.75rem 1.25rem;
-      border-radius: var(--radius-md);
-      font-size: 0.85rem;
-      font-weight: 500;
-      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.6);
-      transform: translateY(20px);
-      opacity: 0;
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .toast-msg.show {
-      transform: translateY(0);
-      opacity: 1;
-    }
-
-    /* Empty state */
-    .empty-canvas {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 5rem 2rem;
-      text-align: center;
-      gap: 1rem;
-      color: var(--text-muted);
-    }
-    .empty-icon {
-      width: 54px; height: 54px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--accent);
-    }
-  </style>
 </head>
 <body>
 
   <!-- Top Navigation Bar -->
   <header class="top-bar">
-    <div class="brand-cluster" onclick="resetFilters()">
-      <div class="brand-icon-box">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
-        </svg>
-      </div>
-      <div class="brand-text">linkding</div>
+    <div class="brand-left">
+      <button type="button" class="btn btn-ghost btn-icon mobile-menu-btn" onclick="toggleMobileSidebar()" aria-label="Toggle Menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+      <button type="button" class="brand-cluster" onclick="resetFilters()">
+        <div class="brand-icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+          </svg>
+        </div>
+        <div class="brand-text">linkding</div>
+      </button>
     </div>
 
     <!-- Center Omnibar -->
@@ -1066,35 +32,37 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
-        <input type="text" id="omnibarInput" class="omnibar-input" placeholder="Search links, tags, or paste URL to quick-add..." oninput="handleOmnibarInput(this.value)">
-        <div class="kbd-chip" onclick="openCommandPalette()">⌘K</div>
+        <input type="text" id="omnibarInput" class="omnibar-input" aria-label="Search links and tags" placeholder="Search links, tags (#tag), or..." oninput="handleOmnibarInput(this.value)">
+        <button type="button" class="kbd-chip" onclick="openCommandPalette()" aria-label="Open Command Palette">⌘K</button>
       </div>
     </div>
 
-    <!-- Right Controls (Cleaned without Telemetry Badge) -->
+    <!-- Right Controls -->
     <div class="top-actions">
-      <button class="btn btn-accent" onclick="openAddModal()">
+      <button type="button" class="btn btn-accent" onclick="openAddModal()" aria-label="New Link">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
         <span>New Link</span>
       </button>
 
-      <button class="btn btn-ghost btn-icon" onclick="openShortcutsModal()" title="Keyboard Shortcuts (?)">
+      <button type="button" class="btn btn-ghost btn-icon" onclick="openShortcutsModal()" title="Keyboard Shortcuts (?)" aria-label="Keyboard Shortcuts">
         <span style="font-family:var(--font-mono); font-weight:700; font-size:0.95rem;">?</span>
       </button>
 
-      <button class="btn btn-ghost btn-icon" onclick="toggleTheme()" title="Toggle Theme">
+      <button type="button" class="btn btn-ghost btn-icon" onclick="toggleTheme()" title="Toggle Theme" aria-label="Toggle Theme">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
       </button>
 
-      <button class="btn btn-ghost btn-icon" onclick="openSettingsModal()" title="Settings">
+      <button type="button" class="btn btn-ghost btn-icon" onclick="openSettingsModal()" title="Settings" aria-label="Settings">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
       </button>
 
-      <a href="/logout" class="btn btn-ghost btn-icon" title="Sign Out">
+      <a href="/logout" class="btn btn-ghost btn-icon" title="Sign Out" aria-label="Sign Out">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
       </a>
     </div>
   </header>
+
+  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeMobileSidebar()"></div>
 
   <!-- Main Workspace -->
   <div class="workspace">
@@ -1102,27 +70,27 @@
     <aside class="sidebar" id="mainSidebar">
       <div class="nav-group">
         <div class="nav-label">Collections</div>
-        <div class="nav-item active" id="navAll" onclick="switchSection('all')">
+        <button type="button" class="nav-item active" id="navAll" onclick="switchSection('all')">
           <div class="nav-item-left">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
             <span>All Links</span>
           </div>
           <span class="badge-count" id="countAll">0</span>
-        </div>
-        <div class="nav-item" id="navUnread" onclick="switchSection('unread')">
+        </button>
+        <button type="button" class="nav-item" id="navUnread" onclick="switchSection('unread')">
           <div class="nav-item-left">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
             <span>Read Later</span>
           </div>
           <span class="badge-count" id="countUnread">0</span>
-        </div>
-        <div class="nav-item" id="navArchived" onclick="switchSection('archived')">
+        </button>
+        <button type="button" class="nav-item" id="navArchived" onclick="switchSection('archived')">
           <div class="nav-item-left">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"></polyline><rect x="1" y="3" width="22" height="5"></rect><line x1="10" y1="12" x2="14" y2="12"></line></svg>
             <span>Archived</span>
           </div>
           <span class="badge-count" id="countArchived">0</span>
-        </div>
+        </button>
       </div>
 
       <!-- Domain Directory -->
@@ -1140,31 +108,33 @@
 
     <!-- Main Feed -->
     <main class="stream-area">
-      <!-- Toolbar -->
       <div class="filter-toolbar">
         <div class="filter-breadcrumbs">
           <span class="view-title" id="viewTitleHeader">All Links</span>
           <div id="activeTagPill" class="filter-tag-pill" style="display:none;">
             <span id="activeTagText">#tag</span>
-            <button onclick="clearActiveTag()">&times;</button>
+            <button type="button" aria-label="Clear tag filter" onclick="clearActiveTag()">&times;</button>
           </div>
           <div id="activeDomainPill" class="filter-tag-pill" style="display:none;">
             <span id="activeDomainText">domain.com</span>
-            <button onclick="clearActiveDomain()">&times;</button>
+            <button type="button" aria-label="Clear domain filter" onclick="clearActiveDomain()">&times;</button>
           </div>
         </div>
 
         <div class="toolbar-right">
-          <select class="sort-select" id="sortSelector" onchange="changeSort(this.value)">
+          <select class="sort-select" id="sortSelector" aria-label="Sort bookmarks" onchange="changeSort(this.value)">
             <option value="newest">Added (Newest)</option>
             <option value="oldest">Added (Oldest)</option>
             <option value="alpha">Title (A-Z)</option>
           </select>
 
-          <button class="view-mode-btn active" id="btnModeList" onclick="setViewMode('list')" title="List View (1)">
+          <button type="button" class="view-mode-btn active" id="btnModeList" onclick="setViewMode('list')" title="List View (1)" aria-label="List View">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
           </button>
-          <button class="view-mode-btn" id="btnModeGrid" onclick="setViewMode('grid')" title="Bento Grid View (2)">
+          <button type="button" class="view-mode-btn" id="btnModeCompact" onclick="setViewMode('compact')" title="Compact View (2)" aria-label="Compact View">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><line x1="3" y1="14" x2="21" y2="14"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+          </button>
+          <button type="button" class="view-mode-btn" id="btnModeGrid" onclick="setViewMode('grid')" title="Bento Grid View (3)" aria-label="Grid View">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
           </button>
         </div>
@@ -1172,6 +142,13 @@
 
       <!-- Bookmarks Stream Container -->
       <div class="stream-feed" id="streamContainer"></div>
+
+      <!-- Pagination Bar -->
+      <div id="paginationBar" class="pagination-bar">
+        <button type="button" class="btn btn-ghost" id="btnPrevPage" onclick="changePage(-1)">&larr; Previous</button>
+        <span id="paginationInfo" style="font-family:var(--font-mono); font-size:0.8rem; color:var(--text-secondary);"></span>
+        <button type="button" class="btn btn-ghost" id="btnNextPage" onclick="changePage(1)">Next &rarr;</button>
+      </div>
     </main>
   </div>
 
@@ -1179,17 +156,17 @@
   <aside class="inspector-drawer" id="inspectorDrawer">
     <div class="inspector-header">
       <div style="display:flex; align-items:center; gap:0.65rem;">
-        <img id="inspFavicon" class="row-favicon" src="/static/favicon.ico">
+        <img id="inspFavicon" class="row-favicon" src="/static/favicon.ico" alt="">
         <span id="inspDomain" style="font-family:var(--font-mono); font-size:0.8rem; color:var(--text-muted);">domain.com</span>
       </div>
-      <button class="btn btn-ghost btn-icon" onclick="closeInspector()">
+      <button type="button" class="btn btn-ghost btn-icon" onclick="closeInspector()" aria-label="Close Inspector">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
       </button>
     </div>
 
     <div class="inspector-content">
       <div>
-        <h2 id="inspTitle" style="font-size:1.25rem; font-weight:700; margin-bottom:0.5rem; line-height:1.3;"></h2>
+        <h2 id="inspTitle" style="font-size:1.2rem; font-weight:700; margin-bottom:0.5rem; line-height:1.3;"></h2>
         <a id="inspUrl" href="#" target="_blank" rel="noopener" style="font-family:var(--font-mono); font-size:0.78rem; color:var(--accent); text-decoration:none; word-break:break-all; display:flex; align-items:center; gap:0.35rem;">
           <span>Open Link</span>
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
@@ -1207,7 +184,7 @@
         </div>
         <div class="meta-row">
           <span>Status</span>
-          <span class="meta-val" id="inspStatus">Read &bull; Active</span>
+          <span class="meta-val" id="inspStatus">Read • Active</span>
         </div>
       </div>
 
@@ -1217,27 +194,32 @@
       </div>
 
       <div class="inspector-notes-box">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <label style="font-size:0.75rem; font-weight:700; text-transform:uppercase; color:var(--text-muted);">Personal Notes (Markdown)</label>
-          <button class="btn btn-ghost" style="height:26px; font-size:0.75rem; padding:0 0.5rem;" onclick="saveInspectorNotes()">Save Notes</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+          <div class="notes-tabs">
+            <button type="button" class="notes-tab-btn active" id="btnNotesEdit" onclick="setNotesTab('edit')">Edit</button>
+            <button type="button" class="notes-tab-btn" id="btnNotesPreview" onclick="setNotesTab('preview')">Preview</button>
+            <span id="notesSaveState" style="font-family:var(--font-mono); font-size:0.68rem; color:var(--text-muted); margin-left:0.35rem;"></span>
+          </div>
+          <button type="button" class="btn btn-ghost" style="height:26px; font-size:0.75rem; padding:0 0.5rem;" onclick="saveInspectorNotes()">Save Notes</button>
         </div>
-        <textarea id="inspNotes" class="notes-textarea" placeholder="Write markdown thoughts, quotes or code snippets..."></textarea>
+        <textarea id="inspNotes" class="notes-textarea" oninput="handleNotesInput()" placeholder="Write markdown thoughts, quotes or code snippets..."></textarea>
+        <div id="inspNotesPreview" class="md-preview" style="display:none;"></div>
       </div>
 
       <div style="display:flex; flex-direction:column; gap:0.5rem; margin-top:auto;">
-        <button class="btn btn-ghost" onclick="copyInspectorMarkdown()">
+        <button type="button" class="btn btn-ghost" onclick="copyInspectorMarkdown()">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
           <span>Copy as Markdown [Title](url)</span>
         </button>
-        <button class="btn btn-ghost" onclick="openWaybackMachine()">
+        <button type="button" class="btn btn-ghost" onclick="openWaybackMachine()">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 14 14"></polyline></svg>
           <span>View on Internet Archive</span>
         </button>
         <div style="display:flex; gap:0.5rem; margin-top:0.5rem;">
-          <button class="btn btn-ghost" id="inspToggleReadBtn" style="flex:1;" onclick="toggleInspRead()">Mark Unread</button>
-          <button class="btn btn-ghost" id="inspToggleArchiveBtn" style="flex:1;" onclick="toggleInspArchive()">Archive</button>
+          <button type="button" class="btn btn-ghost" id="inspToggleReadBtn" style="flex:1;" onclick="toggleInspRead()">Mark Unread</button>
+          <button type="button" class="btn btn-ghost" id="inspToggleArchiveBtn" style="flex:1;" onclick="toggleInspArchive()">Archive</button>
         </div>
-        <button class="btn btn-ghost" style="color:var(--danger); border-color:var(--danger-subtle);" onclick="deleteInspBookmark()">Delete Permanently</button>
+        <button type="button" class="btn btn-ghost" style="color:var(--danger); border-color:var(--danger-subtle);" onclick="deleteInspBookmark()">Delete Permanently</button>
       </div>
     </div>
   </aside>
@@ -1245,23 +227,40 @@
   <!-- Floating Bulk Action Dock -->
   <div class="bulk-dock" id="bulkDock">
     <div class="bulk-count-badge" id="bulkCountText">0 selected</div>
-    <button class="bulk-btn" onclick="executeBulk('archive')">
+    <button type="button" class="bulk-btn" onclick="executeBulk('archive')">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"></polyline><rect x="1" y="3" width="22" height="5"></rect></svg>
       <span>Archive</span>
     </button>
-    <button class="bulk-btn" onclick="executeBulk('mark_as_read')">
+    <button type="button" class="bulk-btn" onclick="executeBulk('mark_read')">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
       <span>Read</span>
     </button>
-    <button class="bulk-btn" onclick="executeBulk('mark_as_unread')">
+    <button type="button" class="bulk-btn" onclick="executeBulk('mark_unread')">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle></svg>
       <span>Unread</span>
     </button>
-    <button class="bulk-btn" style="color:var(--danger);" onclick="executeBulk('delete')">
+    <button type="button" class="bulk-btn" style="color:var(--danger);" onclick="executeBulk('delete')">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
       <span>Delete</span>
     </button>
-    <button class="bulk-btn" onclick="clearBulkSelection()">&times; Deselect</button>
+    <button type="button" class="bulk-btn" onclick="clearBulkSelection()">&times; Deselect</button>
+  </div>
+
+  <!-- Custom Confirm Modal -->
+  <div class="modal-backdrop" id="confirmModal" onclick="closeConfirmModal(event)">
+    <div class="modal-card" style="max-width:420px;" onclick="event.stopPropagation()">
+      <div class="modal-header" style="margin-bottom:0.75rem;">
+        <div class="modal-title" id="confirmModalTitle">Confirm</div>
+        <button type="button" class="btn btn-ghost btn-icon" onclick="closeConfirmModal()" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <p id="confirmModalMsg" style="font-size:0.9rem; color:var(--text-secondary); line-height:1.5; margin-bottom:1.5rem;"></p>
+      <div style="display:flex; justify-content:flex-end; gap:0.65rem;">
+        <button type="button" class="btn btn-ghost" onclick="closeConfirmModal()">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmModalBtn" onclick="executeConfirmModal()">Confirm</button>
+      </div>
+    </div>
   </div>
 
   <!-- Command Palette Modal (Spotlight) -->
@@ -1283,7 +282,7 @@
     <div class="modal-card" style="max-width:520px;" onclick="event.stopPropagation()">
       <div class="modal-header">
         <div class="modal-title">Keyboard Navigation & Shortcuts</div>
-        <button class="btn btn-ghost btn-icon" onclick="closeShortcutsModal()">
+        <button type="button" class="btn btn-ghost btn-icon" onclick="closeShortcutsModal()" aria-label="Close">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
       </div>
@@ -1326,8 +325,8 @@
           <span class="kbd-chip">X</span>
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-subtle); padding:0.5rem 0.75rem; border-radius:var(--radius-sm); border:1px solid var(--border-subtle);">
-          <span style="color:var(--text-secondary);">List / Grid View</span>
-          <span class="kbd-chip">1 / 2</span>
+          <span style="color:var(--text-secondary);">List / Compact / Grid</span>
+          <span class="kbd-chip">1 / 2 / 3</span>
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-subtle); padding:0.5rem 0.75rem; border-radius:var(--radius-sm); border:1px solid var(--border-subtle);">
           <span style="color:var(--text-secondary);">Search Focus</span>
@@ -1346,37 +345,39 @@
     <div class="modal-card" onclick="event.stopPropagation()">
       <div class="modal-header">
         <div class="modal-title" id="formModalHeading">Add Bookmark</div>
-        <button class="btn btn-ghost btn-icon" onclick="closeAddModal()">
+        <button type="button" class="btn btn-ghost btn-icon" onclick="closeAddModal()" aria-label="Close">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
       </div>
 
-      <!-- Scrape Status Banner -->
       <div class="scrape-status-pill" id="scrapeBanner">
-        <div class="live-dot" style="width:6px; height:6px; border-radius:50%; background:var(--accent); animation:pulse 2s infinite;"></div>
+        <div class="live-dot" style="width:6px; height:6px; border-radius:50%; background:var(--accent);"></div>
         <span id="scrapeBannerText">Inspecting webpage metadata...</span>
       </div>
 
       <form id="bookmarkForm" onsubmit="submitBookmarkForm(event)">
         <input type="hidden" id="editRecordId">
         <div style="margin-bottom:1rem;">
-          <label style="display:block; font-size:0.75rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:0.4rem;">URL</label>
-          <input type="url" id="fieldUrl" required placeholder="https://example.com/article" style="width:100%; padding:0.75rem 1rem; background:var(--bg-subtle); border:1px solid var(--border); border-radius:var(--radius-md); color:#fff; font-size:0.9rem;" oninput="inspectLiveUrl(this.value)">
+          <label for="fieldUrl" style="display:block; font-size:0.75rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:0.4rem;">URL</label>
+          <input type="url" id="fieldUrl" class="form-input" required placeholder="https://example.com/article" oninput="inspectLiveUrl(this.value)">
         </div>
 
         <div style="margin-bottom:1rem;">
-          <label style="display:block; font-size:0.75rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:0.4rem;">Title</label>
-          <input type="text" id="fieldTitle" placeholder="Page title" style="width:100%; padding:0.75rem 1rem; background:var(--bg-subtle); border:1px solid var(--border); border-radius:var(--radius-md); color:#fff; font-size:0.9rem;">
+          <label for="fieldTitle" style="display:block; font-size:0.75rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:0.4rem;">Title</label>
+          <input type="text" id="fieldTitle" class="form-input" placeholder="Page title">
         </div>
 
         <div style="margin-bottom:1rem;">
-          <label style="display:block; font-size:0.75rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:0.4rem;">Description</label>
-          <textarea id="fieldDesc" rows="3" placeholder="Summary or excerpt..." style="width:100%; padding:0.75rem 1rem; background:var(--bg-subtle); border:1px solid var(--border); border-radius:var(--radius-md); color:#fff; font-size:0.9rem; resize:vertical;"></textarea>
+          <label for="fieldDesc" style="display:block; font-size:0.75rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:0.4rem;">Description</label>
+          <textarea id="fieldDesc" rows="3" class="form-input" placeholder="Summary or excerpt..." style="resize:vertical;"></textarea>
         </div>
 
         <div style="margin-bottom:1.25rem;">
-          <label style="display:block; font-size:0.75rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:0.4rem;">Tags (space-separated)</label>
-          <input type="text" id="fieldTags" placeholder="dev tech article" style="width:100%; padding:0.75rem 1rem; background:var(--bg-subtle); border:1px solid var(--border); border-radius:var(--radius-md); color:#fff; font-size:0.9rem;">
+          <label for="fieldTags" style="display:block; font-size:0.75rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:0.4rem;">Tags (space-separated)</label>
+          <div class="tag-input-wrap">
+            <input type="text" id="fieldTags" class="form-input" autocomplete="off" placeholder="dev tech article" oninput="handleTagsInput(this.value)" onkeydown="handleTagsKeydown(event)" onblur="setTimeout(closeTagAutocomplete, 150)">
+            <div id="tagAutocomplete" class="tag-autocomplete"></div>
+          </div>
         </div>
 
         <div style="margin-bottom:1.5rem; display:flex; align-items:center; gap:0.65rem;">
@@ -1386,7 +387,7 @@
 
         <div style="display:flex; justify-content:flex-end; gap:0.75rem;">
           <button type="button" class="btn btn-ghost" onclick="closeAddModal()">Cancel</button>
-          <button type="submit" class="btn btn-accent">Save Bookmark</button>
+          <button type="submit" id="btnSubmitBookmark" class="btn btn-accent">Save Bookmark</button>
         </div>
       </form>
     </div>
@@ -1400,47 +401,46 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
           <div class="modal-title" style="font-size:1.15rem; font-weight:700;">Settings & Preferences</div>
         </div>
-        <button class="btn btn-ghost btn-icon" onclick="closeSettingsModal()">
+        <button type="button" class="btn btn-ghost btn-icon" onclick="closeSettingsModal()" aria-label="Close Settings">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
       </div>
 
       <div class="settings-body">
-        <!-- Settings Side Tabs -->
         <div class="settings-tabs-sidebar">
-          <button class="settings-tab-btn active" onclick="switchSettingsTab('profile', this)">
+          <button type="button" class="settings-tab-btn active" onclick="switchSettingsTab('profile', this)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
             <span>Profile</span>
           </button>
-          <button class="settings-tab-btn" onclick="switchSettingsTab('appearance', this)">
+          <button type="button" class="settings-tab-btn" onclick="switchSettingsTab('appearance', this)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path></svg>
             <span>Appearance</span>
           </button>
-          <button class="settings-tab-btn" onclick="switchSettingsTab('search', this)">
+          <button type="button" class="settings-tab-btn" onclick="switchSettingsTab('search', this)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
             <span>Search & Tags</span>
           </button>
-          <button class="settings-tab-btn" onclick="switchSettingsTab('integrations', this)">
+          <button type="button" class="settings-tab-btn" onclick="switchSettingsTab('integrations', this)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
             <span>Integrations</span>
           </button>
-          <button class="settings-tab-btn" onclick="switchSettingsTab('sharing', this)">
+          <button type="button" class="settings-tab-btn" onclick="switchSettingsTab('sharing', this)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
             <span>Sharing</span>
           </button>
-          <button class="settings-tab-btn" onclick="switchSettingsTab('customcss', this)">
+          <button type="button" class="settings-tab-btn" onclick="switchSettingsTab('customcss', this)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
             <span>Custom CSS</span>
           </button>
-          <button class="settings-tab-btn" onclick="switchSettingsTab('global', this)">
+          <button type="button" class="settings-tab-btn" onclick="switchSettingsTab('global', this)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
             <span>Global</span>
           </button>
-          <button class="settings-tab-btn" onclick="switchSettingsTab('importexport', this)">
+          <button type="button" class="settings-tab-btn" onclick="switchSettingsTab('importexport', this)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
             <span>Import / Export</span>
           </button>
-          <button class="settings-tab-btn" onclick="switchSettingsTab('about', this)">
+          <button type="button" class="settings-tab-btn" onclick="switchSettingsTab('about', this)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
             <span>About</span>
           </button>
@@ -1449,17 +449,15 @@
         <!-- 1. Profile Tab -->
         <div class="settings-tab-pane active" id="tab-profile">
           <div class="setting-section-title">Profile & Security</div>
-          
           <div class="setting-row">
             <div class="setting-label">API Token</div>
             <div class="setting-desc">Token used to authenticate the Linkding browser extensions (Chrome, Firefox) and mobile apps.</div>
             <div class="setting-ctrl" style="display:flex; gap:0.5rem; max-width:500px;">
               <input type="text" readonly value="{{.User.APIToken}}" id="apiTokenBox" class="setting-input" style="font-family:var(--font-mono);">
-              <button class="btn btn-ghost" onclick="copyToken()">Copy</button>
-              <button class="btn btn-ghost" onclick="regenerateToken()">Regenerate</button>
+              <button type="button" class="btn btn-ghost" onclick="copyToken()">Copy</button>
+              <button type="button" class="btn btn-ghost" onclick="regenerateToken()">Regenerate</button>
             </div>
           </div>
-
           <div class="setting-row">
             <div class="setting-label">Change Password</div>
             <div class="setting-desc">Update your login password securely. Must be at least 6 characters.</div>
@@ -1467,7 +465,7 @@
               <input type="password" id="pwdOld" placeholder="Current Password" class="setting-input">
               <input type="password" id="pwdNew" placeholder="New Password" class="setting-input">
               <input type="password" id="pwdConfirm" placeholder="Confirm New Password" class="setting-input">
-              <button class="btn btn-ghost" style="align-self:flex-start;" onclick="submitPasswordChange()">Change Password</button>
+              <button type="button" class="btn btn-ghost" style="align-self:flex-start;" onclick="submitPasswordChange()">Change Password</button>
             </div>
           </div>
         </div>
@@ -1475,7 +473,6 @@
         <!-- 2. Appearance Tab -->
         <div class="settings-tab-pane" id="tab-appearance">
           <div class="setting-section-title">Appearance & Display</div>
-
           <div class="setting-row">
             <div class="setting-label">Theme</div>
             <div class="setting-desc">Whether to use a light or dark theme, or automatically adjust the theme based on your system's settings.</div>
@@ -1487,7 +484,6 @@
               </select>
             </div>
           </div>
-
           <div class="setting-row">
             <div class="setting-label">Bookmark date format</div>
             <div class="setting-desc">Whether to show bookmark dates as relative (how long ago), or as absolute dates. Alternatively the date can be hidden.</div>
@@ -1499,7 +495,6 @@
               </select>
             </div>
           </div>
-
           <div class="setting-row">
             <div class="setting-label">Bookmark description</div>
             <div class="setting-desc">Whether to show bookmark descriptions and tags in the same line, or as separate blocks.</div>
@@ -1510,27 +505,18 @@
               </select>
             </div>
           </div>
-
           <div class="setting-row">
             <div class="setting-switch-row">
-              <div>
-                <div class="setting-label">Show bookmark URL</div>
-                <div class="setting-desc">When enabled, this setting displays the bookmark URL below the title.</div>
-              </div>
+              <div><div class="setting-label">Show bookmark URL</div><div class="setting-desc">When enabled, this setting displays the bookmark URL below the title.</div></div>
               <input type="checkbox" id="cfgShowUrl" class="custom-switch">
             </div>
           </div>
-
           <div class="setting-row">
             <div class="setting-switch-row">
-              <div>
-                <div class="setting-label">Show notes permanently</div>
-                <div class="setting-desc">Whether to show bookmark notes permanently, without having to toggle them individually. Shortcut 'e' can temporarily toggle notes.</div>
-              </div>
+              <div><div class="setting-label">Show notes permanently</div><div class="setting-desc">Whether to show bookmark notes permanently, without having to toggle them individually.</div></div>
               <input type="checkbox" id="cfgShowNotes" class="custom-switch">
             </div>
           </div>
-
           <div class="setting-row">
             <div class="setting-label">Bookmark actions</div>
             <div class="setting-desc">Which actions to display on hover for each bookmark.</div>
@@ -1541,7 +527,6 @@
               <label style="display:flex; align-items:center; gap:0.4rem; font-size:0.85rem; cursor:pointer;"><input type="checkbox" id="actRemove" checked class="custom-switch"> Remove</label>
             </div>
           </div>
-
           <div class="setting-row">
             <div class="setting-label">Open bookmarks in</div>
             <div class="setting-desc">Whether to open bookmarks in a new page or in the same page.</div>
@@ -1552,7 +537,6 @@
               </select>
             </div>
           </div>
-
           <div class="setting-row">
             <div class="setting-label">Items per page</div>
             <div class="setting-desc">The number of bookmarks to display per page in the stream.</div>
@@ -1560,33 +544,21 @@
               <input type="number" id="cfgItemsPerPage" min="10" max="500" value="30" class="setting-input" style="max-width:140px;">
             </div>
           </div>
-
           <div class="setting-row">
             <div class="setting-switch-row">
-              <div>
-                <div class="setting-label">Sticky pagination</div>
-                <div class="setting-desc">When enabled, pagination controls stick to the bottom of the screen.</div>
-              </div>
+              <div><div class="setting-label">Sticky pagination</div><div class="setting-desc">When enabled, pagination controls stick to the bottom of the screen.</div></div>
               <input type="checkbox" id="cfgStickyPagination" class="custom-switch">
             </div>
           </div>
-
           <div class="setting-row">
             <div class="setting-switch-row">
-              <div>
-                <div class="setting-label">Collapse side panel</div>
-                <div class="setting-desc">When enabled, the tags and domain side panel will be collapsed by default to give more space to the bookmark list.</div>
-              </div>
+              <div><div class="setting-label">Collapse side panel</div><div class="setting-desc">When enabled, the tags and domain side panel will be collapsed by default.</div></div>
               <input type="checkbox" id="cfgCollapseSidePanel" class="custom-switch">
             </div>
           </div>
-
           <div class="setting-row">
             <div class="setting-switch-row">
-              <div>
-                <div class="setting-label">Hide bundles</div>
-                <div class="setting-desc">Allows to hide the bundles in the side panel if you don't intend to use them.</div>
-              </div>
+              <div><div class="setting-label">Hide bundles</div><div class="setting-desc">Allows to hide the bundles in the side panel if you don't intend to use them.</div></div>
               <input type="checkbox" id="cfgHideBundles" class="custom-switch">
             </div>
           </div>
@@ -1595,10 +567,9 @@
         <!-- 3. Search & Tags Tab -->
         <div class="settings-tab-pane" id="tab-search">
           <div class="setting-section-title">Search & Tags</div>
-
           <div class="setting-row">
             <div class="setting-label">Tag search</div>
-            <div class="setting-desc">In strict mode, tags must be prefixed with a hash character (#). In lax mode, tags can also be searched without the hash character.</div>
+            <div class="setting-desc">In strict mode, tags must be prefixed with a hash character (#).</div>
             <div class="setting-ctrl">
               <select id="cfgTagSearch" class="setting-select">
                 <option value="strict">Strict (#tag required)</option>
@@ -1606,17 +577,12 @@
               </select>
             </div>
           </div>
-
           <div class="setting-row">
             <div class="setting-switch-row">
-              <div>
-                <div class="setting-label">Enable legacy search</div>
-                <div class="setting-desc">Fallback to simple LIKE search if you encounter any issue with logical expressions.</div>
-              </div>
+              <div><div class="setting-label">Enable legacy search</div><div class="setting-desc">Fallback to simple LIKE search if you encounter any issue with logical expressions.</div></div>
               <input type="checkbox" id="cfgLegacySearch" class="custom-switch">
             </div>
           </div>
-
           <div class="setting-row">
             <div class="setting-label">Tag grouping</div>
             <div class="setting-desc">In alphabetical mode, tags will be grouped by their first letter in the side panel.</div>
@@ -1627,10 +593,9 @@
               </select>
             </div>
           </div>
-
           <div class="setting-row">
             <div class="setting-label">Auto Tagging Rules</div>
-            <div class="setting-desc">Automatically adds tags to bookmarks based on predefined rules. Each line is a single rule that maps a URL pattern to tags.<br>Example:<br><code style="font-family:var(--font-mono); color:var(--accent);">youtube.com video</code><br><code style="font-family:var(--font-mono); color:var(--accent);">reddit.com/r/Music music reddit</code></div>
+            <div class="setting-desc">Automatically adds tags to bookmarks based on predefined rules. Each line maps a URL pattern to tags.</div>
             <div class="setting-ctrl">
               <textarea id="cfgAutoTagging" rows="5" class="setting-textarea" placeholder="youtube.com video&#10;github.com dev code&#10;reddit.com reddit"></textarea>
             </div>
@@ -1640,27 +605,18 @@
         <!-- 4. Integrations Tab -->
         <div class="settings-tab-pane" id="tab-integrations">
           <div class="setting-section-title">Integrations & Media</div>
-
           <div class="setting-row">
             <div class="setting-switch-row">
-              <div>
-                <div class="setting-label">Enable Favicons</div>
-                <div class="setting-desc">Automatically loads favicons for bookmarked websites and displays them next to each bookmark.</div>
-              </div>
+              <div><div class="setting-label">Enable Favicons</div><div class="setting-desc">Automatically loads favicons for bookmarked websites and displays them next to each bookmark.</div></div>
               <input type="checkbox" id="cfgFavicons" checked class="custom-switch">
             </div>
           </div>
-
           <div class="setting-row">
             <div class="setting-switch-row">
-              <div>
-                <div class="setting-label">Enable Preview Images</div>
-                <div class="setting-desc">Loads OpenGraph preview images for bookmarked websites and displays them in card layouts.</div>
-              </div>
+              <div><div class="setting-label">Enable Preview Images</div><div class="setting-desc">Loads OpenGraph preview images for bookmarked websites and displays them in card layouts.</div></div>
               <input type="checkbox" id="cfgPreviewImages" class="custom-switch">
             </div>
           </div>
-
           <div class="setting-row">
             <div class="setting-label">Internet Archive integration</div>
             <div class="setting-desc">Enabling this feature will automatically create snapshots of bookmarked websites on the Wayback Machine.</div>
@@ -1676,43 +632,27 @@
         <!-- 5. Sharing Tab -->
         <div class="settings-tab-pane" id="tab-sharing">
           <div class="setting-section-title">Bookmark Sharing & Defaults</div>
-
           <div class="setting-row">
             <div class="setting-switch-row">
-              <div>
-                <div class="setting-label">Enable bookmark sharing</div>
-                <div class="setting-desc">Allows to share bookmarks with other users and to view shared bookmarks.</div>
-              </div>
+              <div><div class="setting-label">Enable bookmark sharing</div><div class="setting-desc">Allows to share bookmarks with other users and to view shared bookmarks.</div></div>
               <input type="checkbox" id="cfgSharing" class="custom-switch">
             </div>
           </div>
-
           <div class="setting-row">
             <div class="setting-switch-row">
-              <div>
-                <div class="setting-label">Enable public bookmark sharing</div>
-                <div class="setting-desc">Makes shared bookmarks publicly accessible at /bookmarks/shared without requiring a login.</div>
-              </div>
+              <div><div class="setting-label">Enable public bookmark sharing</div><div class="setting-desc">Makes shared bookmarks publicly accessible at /bookmarks/shared without requiring a login.</div></div>
               <input type="checkbox" id="cfgPublicSharing" class="custom-switch">
             </div>
           </div>
-
           <div class="setting-row">
             <div class="setting-switch-row">
-              <div>
-                <div class="setting-label">Create bookmarks as unread by default</div>
-                <div class="setting-desc">Setting this option will make all new bookmarks default to "Read Later" (unread).</div>
-              </div>
+              <div><div class="setting-label">Create bookmarks as unread by default</div><div class="setting-desc">Setting this option will make all new bookmarks default to "Read Later" (unread).</div></div>
               <input type="checkbox" id="cfgDefaultUnread" class="custom-switch">
             </div>
           </div>
-
           <div class="setting-row">
             <div class="setting-switch-row">
-              <div>
-                <div class="setting-label">Create bookmarks as shared by default</div>
-                <div class="setting-desc">Setting this option will make all new bookmarks default to shared.</div>
-              </div>
+              <div><div class="setting-label">Create bookmarks as shared by default</div><div class="setting-desc">Setting this option will make all new bookmarks default to shared.</div></div>
               <input type="checkbox" id="cfgDefaultShared" class="custom-switch">
             </div>
           </div>
@@ -1730,7 +670,6 @@
         <!-- 7. Global Settings Tab -->
         <div class="settings-tab-pane" id="tab-global">
           <div class="setting-section-title">Global Settings</div>
-
           <div class="setting-row">
             <div class="setting-label">Landing page</div>
             <div class="setting-desc">The page that unauthenticated users are redirected to when accessing the root URL.</div>
@@ -1741,7 +680,6 @@
               </select>
             </div>
           </div>
-
           <div class="setting-row">
             <div class="setting-label">Guest user profile</div>
             <div class="setting-desc">The user profile to use for users that are not logged in regarding theme and display settings.</div>
@@ -1749,13 +687,9 @@
               <input type="text" id="cfgGuestProfile" value="Standard profile" class="setting-input">
             </div>
           </div>
-
           <div class="setting-row">
             <div class="setting-switch-row">
-              <div>
-                <div class="setting-label">Enable prefetching links on hover</div>
-                <div class="setting-desc">Prefetches internal links when hovering over them to improve perceived performance.</div>
-              </div>
+              <div><div class="setting-label">Enable prefetching links on hover</div><div class="setting-desc">Prefetches internal links when hovering over them to improve perceived performance.</div></div>
               <input type="checkbox" id="cfgPrefetch" class="custom-switch">
             </div>
           </div>
@@ -1765,7 +699,6 @@
         <div class="settings-tab-pane" id="tab-importexport">
           <div class="setting-section-title">Netscape HTML Import / Export</div>
           <div class="setting-desc">Migrate your bookmarks seamlessly to/from Chrome, Firefox, Safari, Edge, or original Linkding.</div>
-
           <div class="setting-row">
             <div class="setting-label">Export Bookmarks</div>
             <div class="setting-desc">Export all your bookmarks, tags, and notes to a standard HTML bookmarks file.</div>
@@ -1776,20 +709,19 @@
               </a>
             </div>
           </div>
-
           <div class="setting-row">
             <div class="setting-label">Import Bookmarks</div>
             <div class="setting-desc">Upload a Netscape HTML bookmark export file. Bookmarks are updated and missing tags added.</div>
             <div class="setting-ctrl" style="display:flex; flex-direction:column; gap:0.65rem;">
-              <label style="display:flex; align-items:center; gap:0.4rem; font-size:0.82rem; cursor:pointer;">
-                <input type="checkbox" id="importSharedToggle" class="custom-switch"> Import public bookmarks as shared
-              </label>
-              <button class="btn btn-ghost" style="align-self:flex-start;" onclick="document.getElementById('settingsImportFile').click()">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-                <span>Select & Upload HTML File</span>
-              </button>
-              <form id="settingsImportForm" action="/settings/import" method="POST" enctype="multipart/form-data" style="display:none;">
-                <input type="file" id="settingsImportFile" name="import_file" accept=".html,.htm" onchange="document.getElementById('settingsImportForm').submit()">
+              <form id="settingsImportForm" action="/settings/import" method="POST" enctype="multipart/form-data" style="display:flex; flex-direction:column; gap:0.65rem;">
+                <label style="display:flex; align-items:center; gap:0.4rem; font-size:0.82rem; cursor:pointer;">
+                  <input type="checkbox" id="importSharedToggle" name="shared" value="true" class="custom-switch"> Import public bookmarks as shared
+                </label>
+                <button type="button" class="btn btn-ghost" style="align-self:flex-start;" onclick="document.getElementById('settingsImportFile').click()">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                  <span>Select & Upload HTML File</span>
+                </button>
+                <input type="file" id="settingsImportFile" name="import_file" accept=".html,.htm" style="display:none;" onchange="document.getElementById('settingsImportForm').submit()">
               </form>
             </div>
           </div>
@@ -1801,12 +733,10 @@
           <p style="font-size:0.85rem; color:var(--text-secondary); line-height:1.6;">
             A high-performance, single-binary rewrite of Linkding in pure Go with SQLite WAL mode. Designed for minimal footprint (&lt;15 MB RAM) with 100% Linkding REST API compatibility.
           </p>
-
           <div class="setting-row">
             <div class="setting-label">Version</div>
             <div class="setting-desc" style="font-family:var(--font-mono); color:var(--accent);">v1.47.0 (latest) &bull; linkding-go pure engine</div>
           </div>
-
           <div class="setting-row">
             <div class="setting-label">Official Links</div>
             <div class="setting-ctrl" style="display:flex; gap:1rem; font-size:0.85rem;">
@@ -1821,8 +751,8 @@
       <div class="settings-footer">
         <span style="font-size:0.75rem; color:var(--text-muted);">Settings are saved to your profile and synced immediately.</span>
         <div style="display:flex; gap:0.65rem;">
-          <button class="btn btn-ghost" onclick="closeSettingsModal()">Cancel</button>
-          <button class="btn btn-accent" onclick="saveSettingsForm()">Save Settings</button>
+          <button type="button" class="btn btn-ghost" onclick="closeSettingsModal()">Cancel</button>
+          <button type="button" class="btn btn-accent" onclick="saveSettingsForm()">Save Settings</button>
         </div>
       </div>
     </div>
@@ -1831,1072 +761,6 @@
   <!-- Toast Tray -->
   <div class="toast-tray" id="toastTray"></div>
 
-  <!-- Client-Side SPA Core Engine -->
-  <script>
-    // State management
-    const state = {
-      section: 'all', // 'all', 'unread', 'archived'
-      activeTag: '',
-      activeDomain: '',
-      searchQuery: '',
-      sort: 'newest',
-      viewMode: localStorage.getItem('ld_view_mode') || 'list',
-      bookmarks: [],
-      filteredBookmarks: [],
-      selected: new Set(),
-      activeBookmarkId: null,
-      highlightedIndex: 0,
-      tags: [],
-      domains: {},
-      settings: {}
-    };
-
-    // Initialization
-    window.addEventListener('DOMContentLoaded', async () => {
-      await loadUserSettings();
-      setViewMode(state.viewMode);
-      registerGlobalHotkeys();
-      refreshAllData();
-      
-      // Auto open profile if hash says #settings-profile
-      if (window.location.hash === '#settings-profile') {
-        openSettingsModal();
-        switchSettingsTab('profile', document.querySelector('.settings-tab-btn'));
-      }
-    });
-
-    async function loadUserSettings() {
-      try {
-        const res = await fetch('/api/user/profile/');
-        if (res.ok) {
-          state.settings = await res.json();
-          applySettings(state.settings);
-          populateSettingsForm(state.settings);
-        }
-      } catch(e) {}
-    }
-
-    function applySettings(cfg) {
-      if (!cfg) return;
-
-      // Theme
-      if (cfg.theme === 'light') {
-        document.body.setAttribute('data-theme', 'light');
-      } else if (cfg.theme === 'dark') {
-        document.body.removeAttribute('data-theme');
-      } else {
-        // Auto
-        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-          document.body.setAttribute('data-theme', 'light');
-        } else {
-          document.body.removeAttribute('data-theme');
-        }
-      }
-
-      // Custom CSS
-      const customCssEl = document.getElementById('userCustomCSS');
-      if (customCssEl) customCssEl.textContent = cfg.custom_css || '';
-
-      // Collapse side panel
-      const sidebar = document.getElementById('mainSidebar');
-      if (sidebar) {
-        if (cfg.collapse_side_panel) sidebar.classList.add('collapsed');
-        else sidebar.classList.remove('collapsed');
-      }
-
-      renderStream();
-      renderTagsSidebar();
-    }
-
-    function populateSettingsForm(cfg) {
-      if (!cfg) return;
-      if (document.getElementById('cfgTheme')) document.getElementById('cfgTheme').value = cfg.theme || 'auto';
-      if (document.getElementById('cfgDateFormat')) document.getElementById('cfgDateFormat').value = cfg.bookmark_date_display || 'relative';
-      if (document.getElementById('cfgDescFormat')) document.getElementById('cfgDescFormat').value = cfg.bookmark_description || 'inline';
-      if (document.getElementById('cfgShowUrl')) document.getElementById('cfgShowUrl').checked = cfg.display_url !== false;
-      if (document.getElementById('cfgShowNotes')) document.getElementById('cfgShowNotes').checked = cfg.permanent_notes || false;
-      if (document.getElementById('cfgLinkTarget')) document.getElementById('cfgLinkTarget').value = cfg.bookmark_link_target || '_blank';
-      if (document.getElementById('cfgItemsPerPage')) document.getElementById('cfgItemsPerPage').value = cfg.items_per_page || 30;
-      if (document.getElementById('cfgStickyPagination')) document.getElementById('cfgStickyPagination').checked = cfg.sticky_pagination || false;
-      if (document.getElementById('cfgCollapseSidePanel')) document.getElementById('cfgCollapseSidePanel').checked = cfg.collapse_side_panel || false;
-      if (document.getElementById('cfgHideBundles')) document.getElementById('cfgHideBundles').checked = cfg.hide_bundles || false;
-      if (document.getElementById('cfgTagSearch')) document.getElementById('cfgTagSearch').value = cfg.tag_search || 'strict';
-      if (document.getElementById('cfgLegacySearch')) document.getElementById('cfgLegacySearch').checked = cfg.enable_legacy_search || false;
-      if (document.getElementById('cfgTagGrouping')) document.getElementById('cfgTagGrouping').value = cfg.tag_grouping || 'alphabetical';
-      if (document.getElementById('cfgAutoTagging')) document.getElementById('cfgAutoTagging').value = cfg.auto_tagging_rules || '';
-      if (document.getElementById('cfgFavicons')) document.getElementById('cfgFavicons').checked = cfg.enable_favicons !== false;
-      if (document.getElementById('cfgPreviewImages')) document.getElementById('cfgPreviewImages').checked = cfg.enable_preview_images || false;
-      if (document.getElementById('cfgWebArchive')) document.getElementById('cfgWebArchive').value = cfg.web_archive_integration || 'disabled';
-      if (document.getElementById('cfgSharing')) document.getElementById('cfgSharing').checked = cfg.enable_sharing || false;
-      if (document.getElementById('cfgPublicSharing')) document.getElementById('cfgPublicSharing').checked = cfg.enable_public_sharing || false;
-      if (document.getElementById('cfgDefaultUnread')) document.getElementById('cfgDefaultUnread').checked = cfg.default_unread || false;
-      if (document.getElementById('cfgDefaultShared')) document.getElementById('cfgDefaultShared').checked = cfg.default_shared || false;
-      if (document.getElementById('cfgCustomCSS')) document.getElementById('cfgCustomCSS').value = cfg.custom_css || '';
-      if (document.getElementById('cfgLandingPage')) document.getElementById('cfgLandingPage').value = cfg.landing_page || 'login';
-      if (document.getElementById('cfgGuestProfile')) document.getElementById('cfgGuestProfile').value = cfg.guest_profile || 'standard';
-      if (document.getElementById('cfgPrefetch')) document.getElementById('cfgPrefetch').checked = cfg.prefetch_on_hover || false;
-
-      // Actions checkboxes
-      const actions = cfg.bookmark_actions || ['view', 'edit', 'archive', 'remove'];
-      if (document.getElementById('actView')) document.getElementById('actView').checked = actions.includes('view');
-      if (document.getElementById('actEdit')) document.getElementById('actEdit').checked = actions.includes('edit');
-      if (document.getElementById('actArchive')) document.getElementById('actArchive').checked = actions.includes('archive');
-      if (document.getElementById('actRemove')) document.getElementById('actRemove').checked = actions.includes('remove');
-    }
-
-    async function saveSettingsForm() {
-      const actions = [];
-      if (document.getElementById('actView').checked) actions.push('view');
-      if (document.getElementById('actEdit').checked) actions.push('edit');
-      if (document.getElementById('actArchive').checked) actions.push('archive');
-      if (document.getElementById('actRemove').checked) actions.push('remove');
-
-      const payload = {
-        theme: document.getElementById('cfgTheme').value,
-        bookmark_date_display: document.getElementById('cfgDateFormat').value,
-        bookmark_description: document.getElementById('cfgDescFormat').value,
-        bookmark_link_target: document.getElementById('cfgLinkTarget').value,
-        display_url: document.getElementById('cfgShowUrl').checked,
-        permanent_notes: document.getElementById('cfgShowNotes').checked,
-        bookmark_actions: actions,
-        items_per_page: parseInt(document.getElementById('cfgItemsPerPage').value, 10) || 30,
-        sticky_pagination: document.getElementById('cfgStickyPagination').checked,
-        collapse_side_panel: document.getElementById('cfgCollapseSidePanel').checked,
-        hide_bundles: document.getElementById('cfgHideBundles').checked,
-        tag_search: document.getElementById('cfgTagSearch').value,
-        enable_legacy_search: document.getElementById('cfgLegacySearch').checked,
-        tag_grouping: document.getElementById('cfgTagGrouping').value,
-        auto_tagging_rules: document.getElementById('cfgAutoTagging').value,
-        enable_favicons: document.getElementById('cfgFavicons').checked,
-        enable_preview_images: document.getElementById('cfgPreviewImages').checked,
-        web_archive_integration: document.getElementById('cfgWebArchive').value,
-        enable_sharing: document.getElementById('cfgSharing').checked,
-        enable_public_sharing: document.getElementById('cfgPublicSharing').checked,
-        default_unread: document.getElementById('cfgDefaultUnread').checked,
-        default_shared: document.getElementById('cfgDefaultShared').checked,
-        custom_css: document.getElementById('cfgCustomCSS').value,
-        landing_page: document.getElementById('cfgLandingPage').value,
-        guest_profile: document.getElementById('cfgGuestProfile').value,
-        prefetch_on_hover: document.getElementById('cfgPrefetch').checked
-      };
-
-      try {
-        const res = await fetch('/api/user/profile/', {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        if (res.ok) {
-          state.settings = await res.json();
-          applySettings(state.settings);
-          showToast('Settings saved successfully');
-          closeSettingsModal();
-        } else {
-          showToast('Failed to save settings');
-        }
-      } catch(e) {
-        showToast('Save error');
-      }
-    }
-
-    async function submitPasswordChange() {
-      const oldPwd = document.getElementById('pwdOld').value;
-      const newPwd = document.getElementById('pwdNew').value;
-      const confirmPwd = document.getElementById('pwdConfirm').value;
-
-      if (!oldPwd || !newPwd) {
-        showToast('Please fill all password fields');
-        return;
-      }
-      if (newPwd !== confirmPwd) {
-        showToast('New passwords do not match');
-        return;
-      }
-
-      try {
-        const res = await fetch('/api/user/change-password/', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ old_password: oldPwd, new_password: newPwd })
-        });
-        const data = await res.json();
-        if (res.ok) {
-          showToast('Password changed successfully');
-          document.getElementById('pwdOld').value = '';
-          document.getElementById('pwdNew').value = '';
-          document.getElementById('pwdConfirm').value = '';
-        } else {
-          showToast(data.detail || 'Password change failed');
-        }
-      } catch(e) {
-        showToast('Password change error');
-      }
-    }
-
-    async function regenerateToken() {
-      if (!confirm('Regenerate API token? Any connected browser extension will need to be reconfigured.')) return;
-      try {
-        const res = await fetch('/api/user/token/regenerate/', { method: 'POST' });
-        if (res.ok) {
-          const data = await res.json();
-          document.getElementById('apiTokenBox').value = data.api_token;
-          showToast('New API Token generated');
-        }
-      } catch(e) {
-        showToast('Failed to regenerate token');
-      }
-    }
-
-    function switchSettingsTab(tabName, btnEl) {
-      document.querySelectorAll('.settings-tab-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.settings-tab-pane').forEach(p => p.classList.remove('active'));
-      btnEl.classList.add('active');
-      const target = document.getElementById('tab-' + tabName);
-      if (target) target.classList.add('active');
-    }
-
-    async function refreshAllData() {
-      await Promise.all([fetchBookmarks(), fetchTags()]);
-    }
-
-    async function fetchBookmarks() {
-      let url = '/api/bookmarks/?limit=1000';
-      if (state.section === 'unread') url += '&unread=yes';
-      if (state.section === 'archived') url += '&is_archived=yes';
-      if (state.searchQuery) url += '&q=' + encodeURIComponent(state.searchQuery);
-
-      try {
-        const res = await fetch(url);
-        if (!res.ok) throw new Error('Fetch failed');
-        const data = await res.json();
-        state.bookmarks = data.results || [];
-        calculateDomainStats();
-        updateCounters(data.count || state.bookmarks.length);
-        renderStream();
-      } catch(e) {
-        showToast('Failed to load bookmarks');
-      }
-    }
-
-    async function fetchTags() {
-      try {
-        const res = await fetch('/api/tags/');
-        if (!res.ok) return;
-        const data = await res.json();
-        state.tags = data.results || [];
-        renderTagsSidebar();
-      } catch(e) {}
-    }
-
-    function calculateDomainStats() {
-      const counts = {};
-      state.bookmarks.forEach(b => {
-        try {
-          const u = new URL(b.url);
-          const host = u.hostname.replace(/^www\./, '');
-          counts[host] = (counts[host] || 0) + 1;
-        } catch(e) {}
-      });
-      state.domains = counts;
-      renderDomainsSidebar();
-    }
-
-    function renderDomainsSidebar() {
-      const container = document.getElementById('domainListContainer');
-      const sorted = Object.entries(state.domains).sort((a,b) => b[1] - a[1]).slice(0, 8);
-      if (sorted.length === 0) {
-        container.innerHTML = '<div style="font-size:0.75rem; color:var(--text-muted); padding:0.35rem 0.65rem;">No domains yet</div>';
-        return;
-      }
-      container.innerHTML = sorted.map(([host, count]) => {
-        const isActive = state.activeDomain === host;
-        const favUrl = 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(host) + '&sz=32';
-        return `
-          <div class="domain-row ${isActive ? 'active' : ''}" onclick="filterByDomain('${escapeHtml(host)}')">
-            <div class="domain-meta">
-              <img class="domain-fav" src="${favUrl}" onerror="this.src='/static/favicon.ico'">
-              <span class="domain-name">${escapeHtml(host)}</span>
-            </div>
-            <span class="badge-count">${count}</span>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderTagsSidebar() {
-      const container = document.getElementById('tagListContainer');
-      if (state.tags.length === 0) {
-        container.innerHTML = '<div style="font-size:0.75rem; color:var(--text-muted); padding:0.35rem 0.65rem;">No tags yet</div>';
-        return;
-      }
-
-      const grouping = state.settings.tag_grouping || 'alphabetical';
-      if (grouping === 'alphabetical') {
-        const sorted = [...state.tags].sort((a,b) => a.name.localeCompare(b.name));
-        const groups = {};
-        sorted.forEach(t => {
-          const firstChar = (t.name[0] || '#').toUpperCase();
-          if (!groups[firstChar]) groups[firstChar] = [];
-          groups[firstChar].push(t);
-        });
-
-        let html = '';
-        for (const [letter, tags] of Object.entries(groups)) {
-          html += `<div class="tag-group-header">${letter}</div>`;
-          html += tags.map(t => {
-            const isActive = state.activeTag === t.name;
-            const hue = Math.abs(hashCode(t.name)) % 360;
-            return `
-              <div class="tag-row ${isActive ? 'active' : ''}" onclick="filterByTag('${escapeHtml(t.name)}')">
-                <div style="display:flex; align-items:center;">
-                  <span class="tag-indicator" style="background:hsl(${hue}, 80%, 65%);"></span>
-                  <span>#${escapeHtml(t.name)}</span>
-                </div>
-              </div>
-            `;
-          }).join('');
-        }
-        container.innerHTML = html;
-      } else {
-        container.innerHTML = state.tags.map(t => {
-          const isActive = state.activeTag === t.name;
-          const hue = Math.abs(hashCode(t.name)) % 360;
-          return `
-            <div class="tag-row ${isActive ? 'active' : ''}" onclick="filterByTag('${escapeHtml(t.name)}')">
-              <div style="display:flex; align-items:center;">
-                <span class="tag-indicator" style="background:hsl(${hue}, 80%, 65%);"></span>
-                <span>#${escapeHtml(t.name)}</span>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-    }
-
-    function updateCounters(currentCount) {
-      if (state.section === 'all') document.getElementById('countAll').textContent = currentCount;
-      if (state.section === 'unread') document.getElementById('countUnread').textContent = currentCount;
-      if (state.section === 'archived') document.getElementById('countArchived').textContent = currentCount;
-    }
-
-    // Stream Rendering
-    function renderStream() {
-      const container = document.getElementById('streamContainer');
-      let filtered = [...state.bookmarks];
-
-      if (state.activeTag) {
-        filtered = filtered.filter(b => (b.tag_names || []).includes(state.activeTag));
-      }
-      if (state.activeDomain) {
-        filtered = filtered.filter(b => {
-          try {
-            return new URL(b.url).hostname.replace(/^www\./, '') === state.activeDomain;
-          } catch(e) { return false; }
-        });
-      }
-
-      // Sorting
-      if (state.sort === 'newest') {
-        filtered.sort((a,b) => new Date(b.date_added) - new Date(a.date_added));
-      } else if (state.sort === 'oldest') {
-        filtered.sort((a,b) => new Date(a.date_added) - new Date(b.date_added));
-      } else if (state.sort === 'alpha') {
-        filtered.sort((a,b) => (a.title || a.url).localeCompare(b.title || b.url));
-      }
-
-      state.filteredBookmarks = filtered;
-      if (state.highlightedIndex >= filtered.length) {
-        state.highlightedIndex = Math.max(0, filtered.length - 1);
-      }
-
-      if (filtered.length === 0) {
-        container.innerHTML = `
-          <div class="empty-canvas">
-            <div class="empty-icon">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
-            </div>
-            <h3 style="font-size:1.15rem; font-weight:700; color:var(--text);">No bookmarks found</h3>
-            <p style="font-size:0.85rem; max-width:320px;">Press <kbd class="kbd-chip">N</kbd> to add a new link, or <kbd class="kbd-chip">⌘K</kbd> to open commands.</p>
-          </div>
-        `;
-        return;
-      }
-
-      const cfg = state.settings || {};
-      const target = cfg.bookmark_link_target || '_blank';
-      const showFavicons = cfg.enable_favicons !== false;
-      const showUrl = cfg.display_url !== false;
-      const permNotes = cfg.permanent_notes || false;
-      const dateDisplay = cfg.bookmark_date_display || 'relative';
-      const allowedActions = cfg.bookmark_actions || ['view', 'edit', 'archive', 'remove'];
-
-      container.innerHTML = filtered.map((b, idx) => {
-        const isSelected = state.selected.has(b.id);
-        const isInspected = state.activeBookmarkId === b.id;
-        const isFocused = idx === state.highlightedIndex;
-        const host = getHostname(b.url);
-        const favUrl = 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(host) + '&sz=32';
-        
-        let dateStr = '';
-        if (dateDisplay === 'relative') {
-          dateStr = formatTimeAgo(b.date_added);
-        } else if (dateDisplay === 'absolute') {
-          dateStr = new Date(b.date_added).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
-        }
-
-        const tagsHtml = (b.tag_names || []).map(t => `<span class="tag-chip" onclick="event.stopPropagation(); filterByTag('${escapeHtml(t)}')">#${escapeHtml(t)}</span>`).join('');
-
-        return `
-          <div class="stream-row ${isSelected ? 'selected' : ''} ${isInspected ? 'active-inspected' : ''} ${isFocused ? 'keyboard-active' : ''}" id="stream-row-${idx}" onclick="inspectBookmark(${b.id})">
-            <input type="checkbox" class="row-check" ${isSelected ? 'checked' : ''} onclick="event.stopPropagation(); toggleSelect(${b.id})">
-            ${showFavicons ? `<img class="row-favicon" src="${favUrl}" onerror="this.src='/static/favicon.ico'">` : ''}
-            
-            <div class="row-body">
-              <div class="row-primary">
-                ${b.unread ? '<span class="row-unread-dot" title="Read Later"></span>' : ''}
-                ${b.is_archived ? '<span class="row-archived-pill">Archived</span>' : ''}
-                <a class="row-title" href="${escapeHtml(b.url)}" target="${target}" rel="noopener" onclick="event.stopPropagation()">${escapeHtml(b.title || b.url)}</a>
-                <span class="row-host">${escapeHtml(host)}</span>
-              </div>
-
-              ${showUrl ? `<a class="row-url-line" href="${escapeHtml(b.url)}" target="${target}" rel="noopener" onclick="event.stopPropagation()">${escapeHtml(b.url)}</a>` : ''}
-              
-              <div class="row-meta-line">
-                ${b.description ? `<span class="row-desc-teaser">${escapeHtml(b.description)}</span>` : ''}
-                <div class="row-tags-cluster">${tagsHtml}</div>
-                ${dateStr ? `<span style="margin-left:auto; font-family:var(--font-mono); font-size:0.72rem;">${dateStr}</span>` : ''}
-              </div>
-
-              ${permNotes && b.notes ? `<div class="row-permanent-notes">${escapeHtml(b.notes)}</div>` : ''}
-            </div>
-
-            <div class="row-actions" onclick="event.stopPropagation()">
-              ${allowedActions.includes('view') ? `
-                <button class="row-action-btn" title="Inspect / Notes (Space)" onclick="inspectBookmark(${b.id})">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                </button>
-              ` : ''}
-              <button class="row-action-btn" title="Copy URL" onclick="copyText('${escapeHtml(b.url)}')">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-              </button>
-              ${allowedActions.includes('archive') ? `
-                <button class="row-action-btn" title="${b.unread ? 'Mark as Read' : 'Mark as Unread'}" onclick="toggleRowRead(${b.id}, ${b.unread})">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                </button>
-              ` : ''}
-              ${allowedActions.includes('edit') ? `
-                <button class="row-action-btn" title="Edit" onclick="editBookmarkDialog(${b.id})">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
-                </button>
-              ` : ''}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    // Inspector Drawer logic
-    function inspectBookmark(id) {
-      const b = state.bookmarks.find(x => x.id === id);
-      if (!b) return;
-      state.activeBookmarkId = id;
-      const host = getHostname(b.url);
-
-      document.getElementById('inspTitle').textContent = b.title || b.url;
-      document.getElementById('inspUrl').href = b.url;
-      document.getElementById('inspUrl').querySelector('span').textContent = b.url;
-      document.getElementById('inspDomain').textContent = host;
-      document.getElementById('inspFavicon').src = 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(host) + '&sz=32';
-      document.getElementById('inspDate').textContent = new Date(b.date_added).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-      document.getElementById('inspDescription').textContent = b.description || 'No excerpt or description available.';
-      document.getElementById('inspNotes').value = b.notes || '';
-      
-      const words = ((b.title || '') + ' ' + (b.description || '')).split(/\s+/).length;
-      document.getElementById('inspReadTime').textContent = Math.max(1, Math.round(words / 60)) + ' min read';
-      document.getElementById('inspStatus').textContent = (b.unread ? 'Unread' : 'Read') + ' &bull; ' + (b.is_archived ? 'Archived' : 'Active');
-
-      document.getElementById('inspToggleReadBtn').textContent = b.unread ? 'Mark as Read' : 'Mark as Unread';
-      document.getElementById('inspToggleArchiveBtn').textContent = b.is_archived ? 'Unarchive' : 'Archive';
-
-      document.getElementById('inspectorDrawer').classList.add('open');
-      renderStream();
-    }
-
-    function closeInspector() {
-      state.activeBookmarkId = null;
-      document.getElementById('inspectorDrawer').classList.remove('open');
-      renderStream();
-    }
-
-    async function saveInspectorNotes() {
-      if (!state.activeBookmarkId) return;
-      const notes = document.getElementById('inspNotes').value;
-      try {
-        await fetch('/api/bookmarks/' + state.activeBookmarkId + '/', {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ notes: notes })
-        });
-        showToast('Notes saved');
-        const b = state.bookmarks.find(x => x.id === state.activeBookmarkId);
-        if (b) b.notes = notes;
-      } catch(e) {
-        showToast('Failed to save notes');
-      }
-    }
-
-    async function toggleInspRead() {
-      if (!state.activeBookmarkId) return;
-      const b = state.bookmarks.find(x => x.id === state.activeBookmarkId);
-      if (!b) return;
-      await toggleRowRead(b.id, b.unread);
-      inspectBookmark(b.id);
-    }
-
-    async function toggleInspArchive() {
-      if (!state.activeBookmarkId) return;
-      const b = state.bookmarks.find(x => x.id === state.activeBookmarkId);
-      if (!b) return;
-      const action = b.is_archived ? 'unarchive' : 'archive';
-      await fetch('/api/bookmarks/' + b.id + '/' + action + '/', { method: 'POST' });
-      showToast(b.is_archived ? 'Unarchived' : 'Archived');
-      await fetchBookmarks();
-      inspectBookmark(b.id);
-    }
-
-    async function deleteInspBookmark() {
-      if (!state.activeBookmarkId) return;
-      if (!confirm('Permanently delete this bookmark?')) return;
-      const id = state.activeBookmarkId;
-      closeInspector();
-      await fetch('/api/bookmarks/' + id + '/', { method: 'DELETE' });
-      showToast('Bookmark deleted');
-      fetchBookmarks();
-    }
-
-    function copyInspectorMarkdown() {
-      const b = state.bookmarks.find(x => x.id === state.activeBookmarkId);
-      if (!b) return;
-      const md = '[' + (b.title || b.url) + '](' + b.url + ')';
-      copyText(md, 'Markdown link copied');
-    }
-
-    function openWaybackMachine() {
-      const b = state.bookmarks.find(x => x.id === state.activeBookmarkId);
-      if (!b) return;
-      window.open('https://web.archive.org/web/*/' + encodeURI(b.url), '_blank');
-    }
-
-    // Actions & Bulk
-    function toggleSelect(id) {
-      if (state.selected.has(id)) {
-        state.selected.delete(id);
-      } else {
-        state.selected.add(id);
-      }
-      syncBulkDock();
-      renderStream();
-    }
-
-    function clearBulkSelection() {
-      state.selected.clear();
-      syncBulkDock();
-      renderStream();
-    }
-
-    function syncBulkDock() {
-      const dock = document.getElementById('bulkDock');
-      const text = document.getElementById('bulkCountText');
-      if (state.selected.size > 0) {
-        text.textContent = state.selected.size + ' selected';
-        dock.classList.add('open');
-      } else {
-        dock.classList.remove('open');
-      }
-    }
-
-    async function executeBulk(action) {
-      const ids = Array.from(state.selected);
-      if (ids.length === 0) return;
-      if (action === 'delete' && !confirm('Delete ' + ids.length + ' bookmarks?')) return;
-
-      try {
-        const res = await fetch('/api/bookmarks/bulk/', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: action, bookmark_ids: ids })
-        });
-        if (res.ok) {
-          showToast(ids.length + ' bookmarks updated');
-          clearBulkSelection();
-          fetchBookmarks();
-        }
-      } catch(e) {
-        showToast('Bulk update failed');
-      }
-    }
-
-    async function toggleRowRead(id, current) {
-      await fetch('/api/bookmarks/' + id + '/', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ unread: !current })
-      });
-      showToast(!current ? 'Moved to Read Later' : 'Marked as read');
-      fetchBookmarks();
-    }
-
-    // Filtering & Sections
-    function switchSection(sec) {
-      state.section = sec;
-      state.activeTag = '';
-      state.activeDomain = '';
-      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-      if (sec === 'all') document.getElementById('navAll').classList.add('active');
-      if (sec === 'unread') document.getElementById('navUnread').classList.add('active');
-      if (sec === 'archived') document.getElementById('navArchived').classList.add('active');
-
-      document.getElementById('viewTitleHeader').textContent = sec === 'unread' ? 'Read Later' : sec === 'archived' ? 'Archived' : 'All Links';
-      document.getElementById('activeTagPill').style.display = 'none';
-      document.getElementById('activeDomainPill').style.display = 'none';
-      fetchBookmarks();
-    }
-
-    function filterByTag(tagName) {
-      state.activeTag = tagName;
-      document.getElementById('activeTagText').textContent = '#' + tagName;
-      document.getElementById('activeTagPill').style.display = 'inline-flex';
-      renderStream();
-    }
-
-    function clearActiveTag() {
-      state.activeTag = '';
-      document.getElementById('activeTagPill').style.display = 'none';
-      renderStream();
-    }
-
-    function filterByDomain(host) {
-      state.activeDomain = host;
-      document.getElementById('activeDomainText').textContent = host;
-      document.getElementById('activeDomainPill').style.display = 'inline-flex';
-      renderStream();
-    }
-
-    function clearActiveDomain() {
-      state.activeDomain = '';
-      document.getElementById('activeDomainPill').style.display = 'none';
-      renderStream();
-    }
-
-    function resetFilters() {
-      state.searchQuery = '';
-      document.getElementById('omnibarInput').value = '';
-      switchSection('all');
-    }
-
-    let omnibarTimer;
-    function handleOmnibarInput(val) {
-      clearTimeout(omnibarTimer);
-      omnibarTimer = setTimeout(() => {
-        state.searchQuery = val.trim();
-        fetchBookmarks();
-      }, 200);
-    }
-
-    function changeSort(val) {
-      state.sort = val;
-      renderStream();
-    }
-
-    function setViewMode(mode) {
-      state.viewMode = mode;
-      localStorage.setItem('ld_view_mode', mode);
-      const feed = document.getElementById('streamContainer');
-      const bList = document.getElementById('btnModeList');
-      const bGrid = document.getElementById('btnModeGrid');
-
-      if (mode === 'grid') {
-        feed.classList.add('grid-view');
-        bGrid.classList.add('active');
-        bList.classList.remove('active');
-      } else {
-        feed.classList.remove('grid-view');
-        bList.classList.add('active');
-        bGrid.classList.remove('active');
-      }
-    }
-
-    // Modal Dialogs
-    function openAddModal() {
-      document.getElementById('formModalHeading').textContent = 'Add Bookmark';
-      document.getElementById('editRecordId').value = '';
-      document.getElementById('fieldUrl').value = '';
-      document.getElementById('fieldTitle').value = '';
-      document.getElementById('fieldDesc').value = '';
-      document.getElementById('fieldTags').value = '';
-      document.getElementById('fieldUnread').checked = state.settings.default_unread || false;
-      document.getElementById('scrapeBanner').classList.remove('active');
-      document.getElementById('addBookmarkModal').classList.add('open');
-      setTimeout(() => document.getElementById('fieldUrl').focus(), 80);
-    }
-
-    function editBookmarkDialog(id) {
-      const b = state.bookmarks.find(x => x.id === id);
-      if (!b) return;
-      document.getElementById('formModalHeading').textContent = 'Edit Bookmark';
-      document.getElementById('editRecordId').value = b.id;
-      document.getElementById('fieldUrl').value = b.url;
-      document.getElementById('fieldTitle').value = b.title || '';
-      document.getElementById('fieldDesc').value = b.description || '';
-      document.getElementById('fieldTags').value = (b.tag_names || []).join(' ');
-      document.getElementById('fieldUnread').checked = b.unread || false;
-      document.getElementById('scrapeBanner').classList.remove('active');
-      document.getElementById('addBookmarkModal').classList.add('open');
-    }
-
-    function closeAddModal(e) {
-      if (!e || e.target.id === 'addBookmarkModal') {
-        document.getElementById('addBookmarkModal').classList.remove('open');
-      }
-    }
-
-    // Auto-Tagging Evaluator
-    function evaluateAutoTags(urlStr) {
-      const rulesStr = state.settings.auto_tagging_rules || '';
-      if (!rulesStr || !urlStr) return [];
-      const lines = rulesStr.split('\n');
-      const matchedTags = new Set();
-      lines.forEach(line => {
-        const parts = line.trim().split(/\s+/);
-        if (parts.length >= 2) {
-          const pattern = parts[0].toLowerCase();
-          if (urlStr.toLowerCase().includes(pattern)) {
-            parts.slice(1).forEach(tag => matchedTags.add(tag.replace(/^#/, '')));
-          }
-        }
-      });
-      return Array.from(matchedTags);
-    }
-
-    let liveScrapeDebounce;
-    function inspectLiveUrl(val) {
-      clearTimeout(liveScrapeDebounce);
-      const banner = document.getElementById('scrapeBanner');
-      const bannerText = document.getElementById('scrapeBannerText');
-      if (!val || !val.startsWith('http')) {
-        banner.classList.remove('active');
-        return;
-      }
-
-      // Check auto tagging
-      const autoTags = evaluateAutoTags(val);
-      const fTags = document.getElementById('fieldTags');
-      if (autoTags.length > 0 && !fTags.value) {
-        fTags.value = autoTags.join(' ');
-      }
-
-      banner.classList.add('active');
-      bannerText.textContent = 'Inspecting webpage metadata...';
-
-      liveScrapeDebounce = setTimeout(async () => {
-        try {
-          const res = await fetch('/api/bookmarks/check/?url=' + encodeURIComponent(val));
-          if (res.ok) {
-            const data = await res.json();
-            if (data.bookmark) {
-              bannerText.textContent = '⚠️ This bookmark is already saved! Saving will update it.';
-            } else if (data.metadata) {
-              const fTitle = document.getElementById('fieldTitle');
-              const fDesc = document.getElementById('fieldDesc');
-              if (data.metadata.title && !fTitle.value) fTitle.value = data.metadata.title;
-              if (data.metadata.description && !fDesc.value) fDesc.value = data.metadata.description;
-              bannerText.textContent = '✓ Title & description automatically extracted!';
-              setTimeout(() => banner.classList.remove('active'), 2500);
-            }
-          }
-        } catch(e) {
-          banner.classList.remove('active');
-        }
-      }, 300);
-    }
-
-    async function submitBookmarkForm(e) {
-      e.preventDefault();
-      const id = document.getElementById('editRecordId').value;
-      const url = document.getElementById('fieldUrl').value.trim();
-      const title = document.getElementById('fieldTitle').value.trim();
-      const description = document.getElementById('fieldDesc').value.trim();
-      const unread = document.getElementById('fieldUnread').checked;
-      const rawTags = document.getElementById('fieldTags').value;
-      const tagNames = rawTags.split(/[ ,]+/).map(t => t.trim().replace(/^#/, '')).filter(t => t.length > 0);
-
-      const payload = { url, title, description, unread, tag_names: tagNames };
-      const endpoint = id ? '/api/bookmarks/' + id + '/' : '/api/bookmarks/';
-      const method = id ? 'PATCH' : 'POST';
-
-      try {
-        const res = await fetch(endpoint, {
-          method: method,
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        if (res.ok) {
-          closeAddModal();
-          showToast(id ? 'Bookmark updated' : 'Bookmark created');
-          refreshAllData();
-        }
-      } catch(e) {
-        showToast('Failed to save');
-      }
-    }
-
-    // Command Palette (Raycast / Spotlight style)
-    let spotlightIndex = 0;
-    function openCommandPalette() {
-      document.getElementById('commandModal').classList.add('open');
-      const input = document.getElementById('spotlightInput');
-      input.value = '';
-      spotlightIndex = 0;
-      renderSpotlightActions('');
-      setTimeout(() => input.focus(), 50);
-    }
-
-    function closeCommandPalette(e) {
-      if (!e || e.target.id === 'commandModal') {
-        document.getElementById('commandModal').classList.remove('open');
-      }
-    }
-
-    function handleSpotlightInput(val) {
-      spotlightIndex = 0;
-      renderSpotlightActions(val.toLowerCase().trim());
-    }
-
-    function renderSpotlightActions(query) {
-      const container = document.getElementById('spotlightResults');
-      const actions = [
-        { label: 'Create New Bookmark', desc: 'Add a new URL to your library', icon: '+', action: () => { closeCommandPalette(); openAddModal(); } },
-        { label: 'View Read Later (Inbox)', desc: 'Filter unread articles', icon: '📥', action: () => { closeCommandPalette(); switchSection('unread'); } },
-        { label: 'View All Bookmarks', desc: 'Display complete collection', icon: '⚡', action: () => { closeCommandPalette(); switchSection('all'); } },
-        { label: 'View Archive', desc: 'Browse archived links', icon: '🗄️', action: () => { closeCommandPalette(); switchSection('archived'); } },
-        { label: 'Toggle Theme', desc: 'Switch between Dark and Light mode', icon: '🌓', action: () => { closeCommandPalette(); toggleTheme(); } },
-        { label: 'Keyboard Shortcuts Cheat Sheet', desc: 'View all keyboard power keys', icon: '⌨️', action: () => { closeCommandPalette(); openShortcutsModal(); } },
-        { label: 'Settings & Preferences', desc: 'Full profile, theme, date & tag settings', icon: '⚙️', action: () => { closeCommandPalette(); openSettingsModal(); } },
-        { label: 'Export Bookmarks HTML', desc: 'Download Netscape HTML file', icon: '💾', action: () => { window.location = '/settings/export'; } }
-      ];
-
-      const matches = actions.filter(a => !query || a.label.toLowerCase().includes(query) || a.desc.toLowerCase().includes(query));
-
-      container.innerHTML = matches.map((m, idx) => `
-        <div class="spotlight-item ${idx === spotlightIndex ? 'active' : ''}" onclick="window.spotlightAction(${idx})">
-          <div style="display:flex; align-items:center; gap:0.75rem;">
-            <span style="font-size:1.1rem;">${m.icon}</span>
-            <div>
-              <div style="font-weight:600; color:var(--text);">${escapeHtml(m.label)}</div>
-              <div style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(m.desc)}</div>
-            </div>
-          </div>
-          <span class="kbd-chip">↵</span>
-        </div>
-      `).join('');
-
-      window.activeSpotlightMatches = matches;
-    }
-
-    window.spotlightAction = (idx) => {
-      if (window.activeSpotlightMatches && window.activeSpotlightMatches[idx]) {
-        window.activeSpotlightMatches[idx].action();
-      }
-    };
-
-    // Modals
-    function openShortcutsModal() { document.getElementById('shortcutsModal').classList.add('open'); }
-    function closeShortcutsModal(e) {
-      if (!e || e.target.id === 'shortcutsModal') document.getElementById('shortcutsModal').classList.remove('open');
-    }
-    function openSettingsModal() {
-      populateSettingsForm(state.settings);
-      document.getElementById('settingsModal').classList.add('open');
-    }
-    function closeSettingsModal(e) {
-      if (!e || e.target.id === 'settingsModal') document.getElementById('settingsModal').classList.remove('open');
-    }
-
-    function copyToken() {
-      const box = document.getElementById('apiTokenBox');
-      copyText(box.value, 'API Token copied for browser extension!');
-    }
-
-    // Global Hotkeys (Vim / Raycast / Linear style)
-    function registerGlobalHotkeys() {
-      window.addEventListener('keydown', (e) => {
-        // Spotlight navigation with arrow keys
-        const isSpotlightOpen = document.getElementById('commandModal').classList.contains('open');
-        if (isSpotlightOpen) {
-          if (e.key === 'ArrowDown') {
-            e.preventDefault();
-            if (window.activeSpotlightMatches && window.activeSpotlightMatches.length > 0) {
-              spotlightIndex = (spotlightIndex + 1) % window.activeSpotlightMatches.length;
-              renderSpotlightActions(document.getElementById('spotlightInput').value.toLowerCase().trim());
-            }
-            return;
-          }
-          if (e.key === 'ArrowUp') {
-            e.preventDefault();
-            if (window.activeSpotlightMatches && window.activeSpotlightMatches.length > 0) {
-              spotlightIndex = (spotlightIndex - 1 + window.activeSpotlightMatches.length) % window.activeSpotlightMatches.length;
-              renderSpotlightActions(document.getElementById('spotlightInput').value.toLowerCase().trim());
-            }
-            return;
-          }
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            window.spotlightAction(spotlightIndex);
-            return;
-          }
-        }
-
-        // Ignore regular inputs unless Escape
-        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
-          if (e.key === 'Escape') e.target.blur();
-          return;
-        }
-
-        // Spotlight command palette (Cmd+K or Ctrl+K)
-        if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-          e.preventDefault();
-          openCommandPalette();
-          return;
-        }
-
-        if (e.key === '/') {
-          e.preventDefault();
-          document.getElementById('omnibarInput').focus();
-        } else if (e.key === 'n' || e.key === 'c') {
-          e.preventDefault();
-          openAddModal();
-        } else if (e.key === '?') {
-          e.preventDefault();
-          openShortcutsModal();
-        } else if (e.key === '1') {
-          setViewMode('list');
-        } else if (e.key === '2') {
-          setViewMode('grid');
-        } else if (e.key === 'j' || e.key === 'ArrowDown') {
-          e.preventDefault();
-          if (state.filteredBookmarks.length > 0) {
-            state.highlightedIndex = Math.min(state.highlightedIndex + 1, state.filteredBookmarks.length - 1);
-            renderStream();
-            const el = document.getElementById('stream-row-' + state.highlightedIndex);
-            if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-          }
-        } else if (e.key === 'k' || e.key === 'ArrowUp') {
-          e.preventDefault();
-          if (state.filteredBookmarks.length > 0) {
-            state.highlightedIndex = Math.max(state.highlightedIndex - 1, 0);
-            renderStream();
-            const el = document.getElementById('stream-row-' + state.highlightedIndex);
-            if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-          }
-        } else if (e.key === ' ') {
-          e.preventDefault();
-          if (state.filteredBookmarks[state.highlightedIndex]) {
-            const b = state.filteredBookmarks[state.highlightedIndex];
-            if (state.activeBookmarkId === b.id) {
-              closeInspector();
-            } else {
-              inspectBookmark(b.id);
-            }
-          }
-        } else if (e.key === 'Enter' || e.key === 'o') {
-          if (state.filteredBookmarks[state.highlightedIndex]) {
-            const target = state.settings.bookmark_link_target || '_blank';
-            window.open(state.filteredBookmarks[state.highlightedIndex].url, target);
-          }
-        } else if (e.key === 'e') {
-          if (state.filteredBookmarks[state.highlightedIndex]) {
-            editBookmarkDialog(state.filteredBookmarks[state.highlightedIndex].id);
-          }
-        } else if (e.key === 'u') {
-          if (state.filteredBookmarks[state.highlightedIndex]) {
-            const b = state.filteredBookmarks[state.highlightedIndex];
-            toggleRowRead(b.id, b.unread);
-          }
-        } else if (e.key === 'a') {
-          if (state.filteredBookmarks[state.highlightedIndex]) {
-            const b = state.filteredBookmarks[state.highlightedIndex];
-            toggleInspArchive();
-          }
-        } else if (e.key === 'x') {
-          if (state.filteredBookmarks[state.highlightedIndex]) {
-            toggleSelect(state.filteredBookmarks[state.highlightedIndex].id);
-          }
-        } else if (e.key === 'Escape') {
-          closeAddModal();
-          closeShortcutsModal();
-          closeSettingsModal();
-          closeCommandPalette();
-          closeInspector();
-          clearBulkSelection();
-        }
-      });
-    }
-
-    // Helpers
-    function toggleTheme() {
-      const isLight = document.body.getAttribute('data-theme') === 'light';
-      document.body.setAttribute('data-theme', isLight ? 'dark' : 'light');
-      localStorage.setItem('ld_theme', isLight ? 'dark' : 'light');
-    }
-
-    function copyText(str, msg) {
-      navigator.clipboard.writeText(str).then(() => {
-        showToast(msg || 'Copied to clipboard');
-      });
-    }
-
-    function showToast(msg) {
-      const tray = document.getElementById('toastTray');
-      const el = document.createElement('div');
-      el.className = 'toast-msg';
-      el.textContent = msg;
-      tray.appendChild(el);
-      requestAnimationFrame(() => el.classList.add('show'));
-      setTimeout(() => {
-        el.classList.remove('show');
-        setTimeout(() => el.remove(), 250);
-      }, 2400);
-    }
-
-    function getHostname(urlStr) {
-      try {
-        return new URL(urlStr).hostname.replace(/^www\./, '');
-      } catch(e) { return 'link'; }
-    }
-
-    function formatTimeAgo(dateStr) {
-      if (!dateStr) return '';
-      const diffSec = Math.floor((Date.now() - new Date(dateStr)) / 1000);
-      if (diffSec < 60) return 'Just now';
-      if (diffSec < 3600) return Math.floor(diffSec / 60) + 'm ago';
-      if (diffSec < 86400) return Math.floor(diffSec / 3600) + 'h ago';
-      if (diffSec < 604800) return Math.floor(diffSec / 86400) + 'd ago';
-      return new Date(dateStr).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-    }
-
-    function hashCode(str) {
-      let hash = 0;
-      for (let i = 0; i < str.length; i++) {
-        hash = (hash << 5) - hash + str.charCodeAt(i);
-        hash |= 0;
-      }
-      return hash;
-    }
-
-    function escapeHtml(str) {
-      if (!str) return '';
-      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
-    }
-  </script>
+  <script src="/static/app.js"></script>
 </body>
 </html>

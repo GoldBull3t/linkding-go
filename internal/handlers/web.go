@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"html/template"
 	"net/http"
+	"strings"
 	"time"
 
 	"linkding-go/internal/database"
@@ -76,12 +77,14 @@ func (h *WebHandler) HandleLogin(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
+		isSecure := r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https")
 		http.SetCookie(w, &http.Cookie{
 			Name:     "ld_session",
 			Value:    user.APIToken,
 			Path:     "/",
 			Expires:  time.Now().Add(30 * 24 * time.Hour),
 			HttpOnly: true,
+			Secure:   isSecure,
 			SameSite: http.SameSiteLaxMode,
 		})
 
@@ -108,6 +111,7 @@ func (h *WebHandler) HandleImport(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	r.Body = http.MaxBytesReader(w, r.Body, 25<<20) // 25 MB max upload
 	file, _, err := r.FormFile("import_file")
 	if err != nil {
 		http.Error(w, "File upload error: "+err.Error(), http.StatusBadRequest)
@@ -115,7 +119,8 @@ func (h *WebHandler) HandleImport(w http.ResponseWriter, r *http.Request) {
 	}
 	defer file.Close()
 
-	_, err = h.db.ImportNetscapeHTML(user.ID, file)
+	shared := r.FormValue("shared") == "true" || r.FormValue("shared") == "on"
+	_, err = h.db.ImportNetscapeHTML(user.ID, file, shared)
 	if err != nil {
 		http.Error(w, "Import error: "+err.Error(), http.StatusInternalServerError)
 		return

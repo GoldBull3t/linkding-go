@@ -96,14 +96,15 @@ type UserProfile struct {
 }
 
 type CreateBookmarkPayload struct {
-	URL         string   `json:"url"`
-	Title       string   `json:"title"`
-	Description string   `json:"description"`
-	Notes       string   `json:"notes"`
-	IsArchived  bool     `json:"is_archived"`
-	Unread      bool     `json:"unread"`
-	Shared      bool     `json:"shared"`
-	TagNames    []string `json:"tag_names"`
+	URL             string   `json:"url"`
+	Title           string   `json:"title"`
+	Description     string   `json:"description"`
+	Notes           string   `json:"notes"`
+	PreviewImageURL *string  `json:"preview_image_url,omitempty"`
+	IsArchived      bool     `json:"is_archived"`
+	Unread          bool     `json:"unread"`
+	Shared          bool     `json:"shared"`
+	TagNames        []string `json:"tag_names"`
 }
 
 type UpdateBookmarkPayload struct {

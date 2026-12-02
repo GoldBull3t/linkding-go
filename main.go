@@ -1,8 +1,10 @@
 package main
 
 import (
+	"compress/gzip"
 	"context"
 	"fmt"
+	"io"
 	"io/fs"
 	"log"
 	"net/http"
@@ -45,10 +47,14 @@ func main() {
 
 	mux := http.NewServeMux()
 
-	// 1. Static Assets
+	// 1. Static Assets with Cache-Control
 	staticFS, err := fs.Sub(ui.StaticFS, "static")
 	if err == nil {
-		mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.FS(staticFS))))
+		fileServer := http.StripPrefix("/static/", http.FileServer(http.FS(staticFS)))
+		mux.Handle("/static/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Cache-Control", "public, max-age=86400")
+			fileServer.ServeHTTP(w, r)
+		}))
 	}
 
 	// 2. Public Auth Routes
@@ -91,7 +97,7 @@ func main() {
 		http.NotFound(w, r)
 	})))
 
-	// Global logging & headers wrapper
+	// Global logging, gzip & headers wrapper
 	loggingHandler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()
 		// CORS support for API calls (browser extensions)
@@ -105,7 +111,17 @@ func main() {
 			}
 		}
 
-		mux.ServeHTTP(w, r)
+		if strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") && !strings.HasPrefix(r.URL.Path, "/health") {
+			w.Header().Set("Content-Encoding", "gzip")
+			w.Header().Add("Vary", "Accept-Encoding")
+			gz := gzip.NewWriter(w)
+			defer gz.Close()
+			gzw := &gzipResponseWriter{ResponseWriter: w, Writer: gz}
+			mux.ServeHTTP(gzw, r)
+		} else {
+			mux.ServeHTTP(w, r)
+		}
+
 		duration := time.Since(start)
 		if !strings.HasPrefix(r.URL.Path, "/health") && !strings.HasPrefix(r.URL.Path, "/static/") {
 			log.Printf("%s %s (%v)", r.Method, r.URL.Path, duration)
@@ -147,4 +163,13 @@ func main() {
 		log.Printf("Server forced shutdown: %v", err)
 	}
 	log.Println("linkding-go stopped gracefully.")
+}
+
+type gzipResponseWriter struct {
+	http.ResponseWriter
+	io.Writer
+}
+
+func (w *gzipResponseWriter) Write(b []byte) (int, error) {
+	return w.Writer.Write(b)
 }
